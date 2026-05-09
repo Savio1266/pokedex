@@ -1,0 +1,1747 @@
+{% extends "base.html" %}
+{% block title %}Coleção — Minha Pokédex TCG{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --pokedex-red: #d62828;
+        --pokedex-red-dark: #8b1111;
+        --pokedex-red-light: #ff4d4d;
+        --pokedex-blue: #35c9ff;
+        --pokedex-yellow: #ffd166;
+        --pokedex-green: #55ef8f;
+        --pokedex-screen: #101820;
+        --pokedex-screen-2: #162633;
+        --pokedex-border: #05070a;
+        --pokedex-glow: rgba(53, 201, 255, .45);
+    }
+
+    body {
+        background:
+            radial-gradient(circle at top left, rgba(214, 40, 40, .22), transparent 35%),
+            radial-gradient(circle at top right, rgba(53, 201, 255, .12), transparent 35%),
+            linear-gradient(135deg, #080b12, #111827 55%, #090b10);
+    }
+
+    .pokedex-page {
+        max-width: 1450px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .pokedex-shell {
+        background:
+            linear-gradient(145deg, var(--pokedex-red), var(--pokedex-red-dark));
+        border: 4px solid rgba(0, 0, 0, .65);
+        border-radius: 32px;
+        box-shadow:
+            0 30px 80px rgba(0, 0, 0, .65),
+            inset 0 3px 0 rgba(255, 255, 255, .25),
+            inset 0 -8px 18px rgba(0, 0, 0, .35);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .pokedex-shell::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(120deg, rgba(255,255,255,.18), transparent 25%, transparent 70%, rgba(0,0,0,.16)),
+            radial-gradient(circle at 20% 10%, rgba(255,255,255,.22), transparent 18%);
+        pointer-events: none;
+    }
+
+    .pokedex-top {
+        position: relative;
+        padding: 1.4rem 1.6rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 4px solid rgba(0, 0, 0, .45);
+        background: rgba(0,0,0,.12);
+    }
+
+    .lens {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background:
+            radial-gradient(circle at 35% 30%, #ffffff 0 9%, #8ee9ff 10% 25%, #35c9ff 26% 58%, #087ca7 59% 100%);
+        border: 6px solid #f8f9fa;
+        box-shadow:
+            0 0 0 4px rgba(0,0,0,.55),
+            0 0 26px var(--pokedex-glow),
+            inset -8px -10px 18px rgba(0,0,0,.3);
+        flex-shrink: 0;
+    }
+
+    .mini-lights {
+        display: flex;
+        gap: .55rem;
+        align-self: flex-start;
+        padding-top: .4rem;
+    }
+
+    .mini-light {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid rgba(0,0,0,.55);
+        box-shadow: inset -3px -4px 6px rgba(0,0,0,.28);
+    }
+
+    .mini-light.red { background: #ff4757; }
+    .mini-light.yellow { background: #ffd166; }
+    .mini-light.green { background: #55ef8f; }
+
+    .pokedex-title-area {
+        margin-left: auto;
+        text-align: right;
+        color: #fff;
+        position: relative;
+        z-index: 2;
+    }
+
+    .pokedex-label {
+        font-size: .78rem;
+        font-weight: 900;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: rgba(255,255,255,.72);
+    }
+
+    #setName {
+        font-family: 'Cinzel', serif;
+        font-size: clamp(1.35rem, 2vw, 2.2rem);
+        font-weight: 800;
+        text-shadow: 0 3px 0 rgba(0,0,0,.35);
+        line-height: 1.15;
+    }
+
+    #setMeta {
+        margin-top: .25rem;
+        font-size: .86rem;
+        font-weight: 800;
+        color: rgba(255,255,255,.78);
+    }
+
+    .pokedex-body {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 1.4rem;
+        padding: 1.5rem;
+    }
+
+    .pokedex-side {
+        background: rgba(0,0,0,.24);
+        border: 3px solid rgba(0,0,0,.45);
+        border-radius: 26px;
+        padding: 1rem;
+        box-shadow: inset 0 0 22px rgba(0,0,0,.35);
+        height: fit-content;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+        color: #fff;
+        text-decoration: none;
+        font-size: .9rem;
+        font-weight: 900;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #2b3440, #111827);
+        border: 2px solid rgba(255,255,255,.12);
+        box-shadow: 0 7px 0 rgba(0,0,0,.35);
+        transition: all .18s;
+    }
+
+    .btn-back:hover {
+        transform: translateY(-2px);
+        color: var(--pokedex-yellow);
+    }
+
+    .set-logo-screen {
+        margin-top: 1rem;
+        background:
+            linear-gradient(145deg, #d9f4ff, #eefaff);
+        border: 8px solid #111827;
+        border-radius: 22px;
+        padding: 1.2rem;
+        min-height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+            inset 0 0 22px rgba(0,0,0,.18),
+            0 10px 0 rgba(0,0,0,.25);
+    }
+
+    #setLogo {
+        max-width: 100%;
+        max-height: 110px;
+        object-fit: contain;
+        filter: drop-shadow(0 6px 8px rgba(0,0,0,.35));
+    }
+
+    .scanner-panel {
+        margin-top: 1rem;
+        background:
+            linear-gradient(180deg, var(--pokedex-screen), var(--pokedex-screen-2));
+        border: 3px solid rgba(0,0,0,.7);
+        border-radius: 20px;
+        padding: 1rem;
+        color: #d7f9ff;
+        box-shadow:
+            inset 0 0 30px rgba(53,201,255,.08),
+            inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+
+    .scanner-title {
+        font-size: .78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--pokedex-blue);
+        margin-bottom: .75rem;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .prog-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: .84rem;
+        font-weight: 900;
+        color: rgba(215,249,255,.72);
+        margin-bottom: 8px;
+    }
+
+    .prog-row span:last-child {
+        color: var(--pokedex-yellow);
+    }
+
+    .prog-bg {
+        height: 12px;
+        background: rgba(0,0,0,.55);
+        border-radius: 99px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.09);
+    }
+
+    .prog-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--pokedex-green), var(--pokedex-yellow));
+        border-radius: 99px;
+        transition: width 1s cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 0 16px rgba(85,239,143,.45);
+    }
+
+    .ptbr-info-top {
+        margin-top: .9rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: .8rem;
+        border-radius: 16px;
+        background: rgba(85,239,143,.09);
+        border: 1px solid rgba(85,239,143,.25);
+        color: #b8ffd3;
+        font-size: .78rem;
+        line-height: 1.35;
+        font-weight: 800;
+    }
+
+    .filter-pad {
+        margin-top: 1rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .65rem;
+    }
+
+    .fbt {
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 2px solid rgba(0,0,0,.35);
+        background: linear-gradient(145deg, #202a36, #0d121b);
+        color: rgba(255,255,255,.75);
+        font-size: .8rem;
+        font-weight: 900;
+        font-family: 'Nunito', sans-serif;
+        cursor: pointer;
+        transition: all .18s;
+        box-shadow: 0 5px 0 rgba(0,0,0,.3);
+    }
+
+    .fbt.on {
+        background: linear-gradient(145deg, var(--pokedex-yellow), #e7a928);
+        color: #1b1302;
+        border-color: rgba(255,255,255,.28);
+    }
+
+    .fbt:hover {
+        transform: translateY(-2px);
+    }
+
+    .search-cartas {
+        margin-top: 1rem;
+        position: relative;
+    }
+
+    .search-cartas i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--pokedex-blue);
+        font-size: .85rem;
+        pointer-events: none;
+    }
+
+    .search-cartas input {
+        width: 100%;
+        background: #071018;
+        border: 2px solid rgba(53,201,255,.28);
+        color: #d7f9ff;
+        padding: 12px 14px 12px 38px;
+        border-radius: 15px;
+        font-size: .86rem;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 800;
+        outline: none;
+        box-shadow: inset 0 0 18px rgba(0,0,0,.45);
+    }
+
+    .search-cartas input:focus {
+        border-color: var(--pokedex-blue);
+        box-shadow:
+            inset 0 0 18px rgba(0,0,0,.45),
+            0 0 18px rgba(53,201,255,.18);
+    }
+
+    .search-cartas input::placeholder {
+        color: rgba(215,249,255,.45);
+    }
+
+    .pokedex-main {
+        background: rgba(0,0,0,.24);
+        border: 3px solid rgba(0,0,0,.45);
+        border-radius: 26px;
+        padding: 1rem;
+        box-shadow: inset 0 0 22px rgba(0,0,0,.35);
+    }
+
+    .screen-header {
+        background:
+            linear-gradient(180deg, #e8faff, #c7eef7);
+        border: 8px solid #111827;
+        border-radius: 24px 24px 14px 14px;
+        padding: 1rem 1.2rem;
+        color: #0b1620;
+        margin-bottom: 1rem;
+        position: relative;
+        box-shadow:
+            inset 0 0 22px rgba(0,0,0,.15),
+            0 10px 0 rgba(0,0,0,.25);
+    }
+
+    .screen-header::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -16px;
+        width: 70px;
+        height: 7px;
+        transform: translateX(-50%);
+        background: #111827;
+        border-radius: 99px;
+    }
+
+    .screen-title {
+        font-size: 1rem;
+        font-weight: 1000;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .screen-subtitle {
+        margin-top: .3rem;
+        font-size: .86rem;
+        font-weight: 800;
+        color: rgba(11,22,32,.72);
+    }
+
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+        gap: 1rem;
+        padding: .4rem;
+    }
+
+    .card-item {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        cursor: pointer;
+        aspect-ratio: 2.5/3.5;
+        background: #0b1118;
+        transition: all .22s;
+        border: 4px solid #111827;
+        box-shadow:
+            0 9px 0 rgba(0,0,0,.32),
+            0 18px 34px rgba(0,0,0,.35);
+    }
+
+    .card-item::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(120deg, rgba(255,255,255,.18), transparent 28%, transparent 70%, rgba(255,255,255,.08));
+        z-index: 3;
+        pointer-events: none;
+        opacity: .45;
+    }
+
+    .card-item:hover {
+        transform: translateY(-7px) scale(1.025);
+        box-shadow:
+            0 12px 0 rgba(0,0,0,.34),
+            0 24px 50px rgba(0,0,0,.6),
+            0 0 22px rgba(53,201,255,.18);
+        z-index: 5;
+    }
+
+    .card-item.coletada {
+        border-color: var(--pokedex-yellow);
+        box-shadow:
+            0 9px 0 rgba(0,0,0,.32),
+            0 18px 34px rgba(0,0,0,.35),
+            0 0 20px rgba(255,209,102,.28);
+    }
+
+    .card-item.coletada::after {
+        content: '✓';
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        background: var(--pokedex-yellow);
+        color: #171002;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .9rem;
+        font-weight: 1000;
+        z-index: 6;
+        border: 2px solid rgba(0,0,0,.45);
+        box-shadow: 0 4px 8px rgba(0,0,0,.38);
+    }
+
+
+
+    /* ── Camada Premium: raridade visual e wishlist ── */
+    .card-item.rarity-common { border-color: #2b3440; }
+    .card-item.rarity-uncommon { border-color: #4f9cff; box-shadow: 0 9px 0 rgba(0,0,0,.32), 0 18px 34px rgba(0,0,0,.35), 0 0 18px rgba(79,156,255,.18); }
+    .card-item.rarity-rare { border-color: #a78bfa; box-shadow: 0 9px 0 rgba(0,0,0,.32), 0 18px 34px rgba(0,0,0,.35), 0 0 22px rgba(167,139,250,.22); }
+    .card-item.rarity-ultra { border-color: #ffd166; box-shadow: 0 9px 0 rgba(0,0,0,.32), 0 18px 34px rgba(0,0,0,.35), 0 0 28px rgba(255,209,102,.34); }
+    .card-item.rarity-secret { border-color: #fff1a8; box-shadow: 0 9px 0 rgba(0,0,0,.32), 0 18px 34px rgba(0,0,0,.35), 0 0 32px rgba(255,241,168,.42); }
+    .card-item.rarity-ultra::before,
+    .card-item.rarity-secret::before {
+        background: linear-gradient(115deg, rgba(255,255,255,.06), rgba(255,255,255,.4), rgba(53,201,255,.13), rgba(255,209,102,.22), rgba(255,255,255,.06));
+        background-size: 260% 260%;
+        animation: foilMove 3.6s linear infinite;
+        opacity: .58;
+    }
+    @keyframes foilMove { 0% { background-position: 0% 50%; } 100% { background-position: 260% 50%; } }
+    .rarity-chip {
+        position: absolute;
+        left: 8px;
+        bottom: 36px;
+        z-index: 7;
+        max-width: calc(100% - 16px);
+        padding: 4px 7px;
+        border-radius: 999px;
+        color: #111827;
+        background: rgba(255,209,102,.92);
+        font-size: .55rem;
+        font-weight: 1000;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        border: 1px solid rgba(255,255,255,.35);
+        box-shadow: 0 4px 10px rgba(0,0,0,.35);
+    }
+    .wishlist-card-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 9;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid rgba(0,0,0,.45);
+        background: rgba(9,15,22,.86);
+        color: rgba(255,255,255,.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: .18s;
+        box-shadow: 0 4px 10px rgba(0,0,0,.42);
+    }
+    .wishlist-card-btn:hover { transform: scale(1.12); color: #ff6b9a; }
+    .wishlist-card-btn.on { background: #ff4d6d; color: #fff; }
+    .card-item.coletada .wishlist-card-btn { right: 42px; }
+    .wishlist-status {
+        background: rgba(255,77,109,.12);
+        border: 1px solid rgba(255,77,109,.28);
+        color: #ffd6df;
+        border-radius: 16px;
+        padding: .75rem .9rem;
+        font-size: .86rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: .75rem;
+    }
+    .btn-wish {
+        border: none;
+        border-radius: 16px;
+        padding: 12px 18px;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 1000;
+        cursor: pointer;
+        color: #fff;
+        background: linear-gradient(145deg, #ff4d6d, #b31338);
+        box-shadow: 0 6px 0 rgba(0,0,0,.28);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-wish.off { background: linear-gradient(145deg, #263241, #111827); color: rgba(255,255,255,.82); }
+
+
+    .card-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: filter .22s, transform .22s;
+    }
+
+    .card-item:not(.coletada) img {
+        filter: brightness(.48) saturate(.35) contrast(.95);
+    }
+
+    .card-item:hover img,
+    .card-item.coletada img {
+        filter: brightness(1) saturate(1);
+    }
+
+    .card-item:hover img {
+        transform: scale(1.025);
+    }
+
+    .ptbr-tag {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 7;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: .62rem;
+        font-weight: 1000;
+        letter-spacing: .35px;
+        backdrop-filter: blur(7px);
+        box-shadow: 0 3px 8px rgba(0,0,0,.38);
+        text-transform: uppercase;
+    }
+
+    .ptbr-tag.sim {
+        background: rgba(85,239,143,.92);
+        color: #061308;
+        border: 1px solid rgba(255,255,255,.35);
+    }
+
+    .ptbr-tag.nao {
+        background: rgba(9,15,22,.86);
+        color: rgba(255,255,255,.72);
+        border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .ptbr-tag.unk {
+        background: rgba(255,209,102,.92);
+        color: #130d02;
+        border: 1px solid rgba(255,255,255,.28);
+    }
+
+    .card-item.coletada .ptbr-tag {
+        top: 42px;
+    }
+
+    .card-num {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 18px 8px 8px;
+        background: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,.55), transparent);
+        font-size: .7rem;
+        font-weight: 900;
+        color: rgba(255,255,255,.86);
+        text-align: center;
+        line-height: 1.2;
+        z-index: 4;
+    }
+
+    .skeleton {
+        background: linear-gradient(90deg, #101820 25%, #1b2c3a 50%, #101820 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite;
+    }
+
+    .skel-card {
+        aspect-ratio: 2.5/3.5;
+        border-radius: 18px;
+        border: 4px solid #111827;
+    }
+
+    @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.88);
+        backdrop-filter: blur(14px);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .22s;
+    }
+
+    .overlay.open {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    .modal {
+        background:
+            linear-gradient(145deg, var(--pokedex-red), var(--pokedex-red-dark));
+        border: 4px solid rgba(0,0,0,.65);
+        border-radius: 28px;
+        padding: 1.2rem;
+        max-width: 920px;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 1.2rem;
+        align-items: stretch;
+        transform: scale(.92);
+        transition: transform .22s;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow:
+            0 30px 80px rgba(0,0,0,.75),
+            inset 0 3px 0 rgba(255,255,255,.2);
+    }
+
+    .overlay.open .modal {
+        transform: scale(1);
+    }
+
+    .modal-left,
+    .modal-right {
+        background: rgba(0,0,0,.26);
+        border: 3px solid rgba(0,0,0,.45);
+        border-radius: 22px;
+        padding: 1rem;
+    }
+
+    .modal-left {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card-zoom-wrap {
+        position: relative;
+        width: 240px;
+        border-radius: 18px;
+        overflow: hidden;
+        cursor: crosshair;
+        box-shadow:
+            0 14px 48px rgba(0,0,0,.65),
+            0 0 0 6px #111827;
+        flex-shrink: 0;
+        background: #111827;
+    }
+
+    .card-zoom-wrap img {
+        width: 100%;
+        display: block;
+        border-radius: 14px;
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+
+    .lupa {
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        border: 4px solid var(--pokedex-yellow);
+        box-shadow:
+            0 0 0 3px rgba(0,0,0,.65),
+            0 6px 24px rgba(0,0,0,.75),
+            0 0 22px rgba(255,209,102,.32);
+        overflow: hidden;
+        pointer-events: none;
+        display: none;
+        z-index: 10;
+        transform: translate(-50%, -50%);
+        background: #000;
+    }
+
+    .card-zoom-wrap:hover .lupa {
+        display: block;
+    }
+
+    .lupa img {
+        position: absolute;
+        width: 480px;
+        max-width: none;
+        border-radius: 0;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+
+    .lupa-hint {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0,0,0,.72);
+        border: 1px solid rgba(255,209,102,.45);
+        color: var(--pokedex-yellow);
+        border-radius: 10px;
+        padding: 5px 9px;
+        font-size: .7rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        backdrop-filter: blur(4px);
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity .2s;
+    }
+
+    .card-zoom-wrap:hover .lupa-hint {
+        opacity: 0;
+    }
+
+    .modal-right {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-width: 0;
+        color: #fff;
+    }
+
+    .modal-screen {
+        background:
+            linear-gradient(180deg, #e8faff, #c7eef7);
+        border: 7px solid #111827;
+        border-radius: 22px;
+        padding: 1rem;
+        color: #0b1620;
+        box-shadow: inset 0 0 22px rgba(0,0,0,.15);
+    }
+
+    .modal-name {
+        font-family: 'Cinzel', serif;
+        font-size: 1.45rem;
+        font-weight: 900;
+        line-height: 1.2;
+    }
+
+    .modal-badges {
+        display: flex;
+        gap: .5rem;
+        flex-wrap: wrap;
+        margin-top: .75rem;
+    }
+
+    .badge-pill {
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: .74rem;
+        font-weight: 1000;
+        border: 1px solid rgba(0,0,0,.15);
+        background: rgba(11,22,32,.08);
+        color: rgba(11,22,32,.75);
+    }
+
+    .badge-pill.gold {
+        background: rgba(255,209,102,.85);
+        color: #171002;
+    }
+
+    .badge-pill.blue {
+        background: rgba(53,201,255,.85);
+        color: #03131b;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .8rem;
+    }
+
+    .detail-row {
+        background: rgba(0,0,0,.22);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 14px;
+        padding: .75rem;
+    }
+
+    .detail-row .lbl {
+        font-size: .68rem;
+        font-weight: 1000;
+        color: var(--pokedex-blue);
+        text-transform: uppercase;
+        letter-spacing: .8px;
+    }
+
+    .detail-row .val {
+        margin-top: 3px;
+        font-size: .9rem;
+        font-weight: 900;
+        color: #fff;
+    }
+
+    .status-box,
+    .ptbr-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        font-weight: 900;
+        font-size: .9rem;
+        line-height: 1.35;
+    }
+
+    .status-box.sim {
+        background: rgba(85,239,143,.14);
+        border: 1px solid rgba(85,239,143,.35);
+        color: #b8ffd3;
+    }
+
+    .status-box.nao {
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.12);
+        color: rgba(255,255,255,.82);
+    }
+
+    .ptbr-box.sim {
+        background: rgba(85,239,143,.14);
+        border: 1px solid rgba(85,239,143,.35);
+        color: #b8ffd3;
+    }
+
+    .ptbr-box.nao {
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.12);
+        color: rgba(255,255,255,.78);
+    }
+
+    .ptbr-box.unk {
+        background: rgba(255,209,102,.13);
+        border: 1px solid rgba(255,209,102,.35);
+        color: #ffe3a3;
+    }
+
+    .ptbr-box small {
+        display: block;
+        color: rgba(255,255,255,.65);
+        font-weight: 800;
+        margin-top: 3px;
+    }
+
+    .modal-btns {
+        display: flex;
+        gap: .75rem;
+        flex-wrap: wrap;
+        margin-top: auto;
+    }
+
+    .btn-col,
+    .btn-close {
+        flex: 1;
+        min-width: 140px;
+        padding: 13px 16px;
+        border-radius: 16px;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 1000;
+        font-size: .9rem;
+        cursor: pointer;
+        transition: all .18s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 2px solid rgba(0,0,0,.35);
+        box-shadow: 0 6px 0 rgba(0,0,0,.3);
+    }
+
+    .btn-col.add {
+        background: linear-gradient(145deg, var(--pokedex-yellow), #e7a928);
+        color: #171002;
+    }
+
+    .btn-col.rem {
+        background: linear-gradient(145deg, #ff6b6b, #c92a2a);
+        color: #fff;
+    }
+
+    .btn-close {
+        background: linear-gradient(145deg, #263241, #111827);
+        color: #fff;
+    }
+
+    .btn-col:hover,
+    .btn-close:hover {
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 980px) {
+        .pokedex-body {
+            grid-template-columns: 1fr;
+        }
+
+        .pokedex-title-area {
+            text-align: left;
+            margin-left: 0;
+        }
+
+        .pokedex-top {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .pokedex-page {
+            padding: .8rem;
+        }
+
+        .pokedex-body {
+            padding: .9rem;
+        }
+
+        .pokedex-top {
+            padding: 1rem;
+        }
+
+        .lens {
+            width: 58px;
+            height: 58px;
+        }
+
+        .modal {
+            grid-template-columns: 1fr;
+            padding: .9rem;
+        }
+
+        .card-zoom-wrap {
+            width: 210px;
+        }
+
+        .lupa {
+            width: 110px;
+            height: 110px;
+        }
+
+        .lupa img {
+            width: 420px;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cards-grid {
+            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pokedex-page">
+    <div class="pokedex-shell">
+
+        <div class="pokedex-top">
+            <div class="lens"></div>
+
+            <div class="mini-lights">
+                <span class="mini-light red"></span>
+                <span class="mini-light yellow"></span>
+                <span class="mini-light green"></span>
+            </div>
+
+            <div class="pokedex-title-area">
+                <div class="pokedex-label">Minha Pokédex TCG</div>
+                <div id="setName">Carregando...</div>
+                <div id="setMeta">—</div>
+            </div>
+        </div>
+
+        <div class="pokedex-body">
+
+            <aside class="pokedex-side">
+                <a href="{{ url_for('colecoes') }}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Voltar para coleções
+                </a>
+
+                <div class="set-logo-screen">
+                    <img id="setLogo" src="" alt="">
+                </div>
+
+                <div class="scanner-panel">
+                    <div class="scanner-title">
+                        <i class="fas fa-satellite-dish"></i>
+                        Scanner da coleção
+                    </div>
+
+                    <div class="prog-row">
+                        <span id="progTxt">0 de 0 cartas coletadas</span>
+                        <span id="progPct">0%</span>
+                    </div>
+
+                    <div class="prog-bg">
+                        <div class="prog-fill" id="progFill"></div>
+                    </div>
+
+                    <div class="ptbr-info-top" id="ptbrResumo">
+                        <i class="fas fa-language"></i>
+                        <span>As cartas com o selo PT-BR possuem versão disponível em português.</span>
+                    </div>
+                </div>
+
+                <div class="filter-pad">
+                    <button class="fbt on" onclick="filtrar('todas',this)">Todas</button>
+                    <button class="fbt" onclick="filtrar('coletadas',this)">✓ Coletadas</button>
+                    <button class="fbt" onclick="filtrar('faltando',this)">✗ Faltando</button>
+                    <button class="fbt" onclick="filtrar('ptbr',this)">PT-BR</button>
+                </div>
+
+                <div class="search-cartas">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Buscar carta..." oninput="buscarCarta(this.value)">
+                </div>
+            </aside>
+
+            <main class="pokedex-main">
+                <div class="screen-header">
+                    <div class="screen-title">
+                        <i class="fas fa-table-cells-large"></i>
+                        Registros da Pokédex
+                    </div>
+                    <div class="screen-subtitle">
+                        Clique em uma carta para ampliar, ver detalhes e marcar como coletada.
+                    </div>
+                </div>
+
+                <div class="cards-grid" id="cardsGrid">
+                    {% for i in range(20) %}
+                    <div class="skeleton skel-card"></div>
+                    {% endfor %}
+                </div>
+            </main>
+
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="fecharSe(event)">
+    <div class="modal">
+
+        <div class="modal-left">
+            <div class="card-zoom-wrap" id="cardZoomWrap">
+                <img id="mImg" src="" alt="">
+
+                <div class="lupa" id="lupa">
+                    <img id="lupaImg" src="" alt="">
+                </div>
+
+                <div class="lupa-hint">
+                    <i class="fas fa-search-plus"></i> Passe o mouse para zoom
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-right">
+
+            <div class="modal-screen">
+                <div class="modal-name" id="mNome">—</div>
+                <div class="modal-badges" id="mBadges"></div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-row">
+                    <div class="lbl">Número</div>
+                    <div class="val" id="mNum">—</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="lbl">Raridade</div>
+                    <div class="val" id="mRarity">—</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="lbl">Artista</div>
+                    <div class="val" id="mArtist">—</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="lbl">Tipo</div>
+                    <div class="val" id="mType">—</div>
+                </div>
+            </div>
+
+            <div class="status-box nao" id="mStatus">
+                <i class="fas fa-times-circle"></i>
+                <span>Você ainda não possui esta carta</span>
+            </div>
+
+            <div class="ptbr-box unk" id="mPtbr">
+                <i class="fas fa-language"></i>
+                <span>Verificando disponibilidade em Português-BR...</span>
+            </div>
+
+            <div class="wishlist-status" id="mWishStatus">
+                <i class="fas fa-heart"></i>
+                <span>Lista de desejos pronta para esta carta.</span>
+            </div>
+
+            <div class="modal-btns">
+                <button class="btn-col add" id="btnCol" onclick="toggleColetar()">
+                    <i class="fas fa-plus"></i> Adicionar à coleção
+                </button>
+
+                <button class="btn-wish off" id="btnWish" onclick="toggleWishlist()">
+                    <i class="fas fa-heart"></i> Quero esta carta
+                </button>
+
+                <button class="btn-close" onclick="fechar()">
+                    <i class="fas fa-times"></i> Fechar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const SET_ID = '{{ set_id }}';
+const API_KEY = '94af63e4-e212-4a67-be09-bdae8765ffb9';
+
+let todasCartas = [];
+let coletadas = new Set();
+let desejadas = new Set();
+let cartaAtual = null;
+let filtroAtivo = 'todas';
+let buscaTxt = '';
+let ptbrDisponibilidade = {
+    ok: false,
+    numeros: new Set(),
+    nomes: {},
+    carregado: false
+};
+
+function normalizarNumeroCarta(numero) {
+    if (numero === null || numero === undefined) return '';
+
+    let valor = String(numero).trim().toUpperCase().replace(/\s+/g, '');
+
+    if (/^\d+$/.test(valor)) {
+        return String(parseInt(valor, 10));
+    }
+
+    const m = valor.match(/^([A-Z]+)0*([0-9]+)(.*)$/);
+
+    if (m) {
+        return `${m[1]}${parseInt(m[2], 10)}${m[3]}`;
+    }
+
+    return valor;
+}
+
+function statusPtbrCarta(carta) {
+    if (!ptbrDisponibilidade.carregado) return 'unk';
+
+    const numero = normalizarNumeroCarta(carta?.number);
+
+    return ptbrDisponibilidade.numeros.has(numero) ? 'sim' : 'nao';
+}
+
+function labelPtbrCarta(carta) {
+    const st = statusPtbrCarta(carta);
+
+    if (st === 'sim') {
+        return `
+            <span class="ptbr-tag sim" title="Esta carta possui registro localizado em Português-BR">
+                <i class="fas fa-check"></i> PT-BR
+            </span>
+        `;
+    }
+
+    if (st === 'nao') {
+        return `
+            <span class="ptbr-tag nao" title="Não foi localizado registro em Português-BR">
+                <i class="fas fa-minus"></i> PT-BR
+            </span>
+        `;
+    }
+
+    return `
+        <span class="ptbr-tag unk" title="Ainda não foi possível confirmar PT-BR">
+            <i class="fas fa-clock"></i> PT-BR
+        </span>
+    `;
+}
+
+async function carregarDisponibilidadePtbr() {
+    const resumo = document.getElementById('ptbrResumo');
+
+    try {
+        const r = await fetch(`/api/ptbr-disponibilidade/${SET_ID}`);
+        const d = await r.json();
+
+        ptbrDisponibilidade = {
+            ok: !!d.ok,
+            numeros: new Set((d.numeros_ptbr || []).map(normalizarNumeroCarta)),
+            nomes: d.nomes_ptbr || {},
+            carregado: true,
+            nomeSetPtbr: d.nome_set_ptbr || '',
+            totalPtbr: d.total_ptbr || 0
+        };
+
+        resumo.className = 'ptbr-info-top';
+        resumo.innerHTML = `
+            <i class="fas fa-language"></i>
+            <span>As cartas com o selo PT-BR possuem versão disponível em português.</span>
+        `;
+    } catch(e) {
+        ptbrDisponibilidade = {
+            ok: false,
+            numeros: new Set(),
+            nomes: {},
+            carregado: true
+        };
+
+        resumo.className = 'ptbr-info-top';
+        resumo.innerHTML = `
+            <i class="fas fa-language"></i>
+            <span>As cartas com o selo PT-BR possuem versão disponível em português.</span>
+        `;
+    }
+
+    renderizar();
+
+    if (cartaAtual) {
+        atualizarPtbrModal();
+    }
+}
+
+async function buscarJsonComFallback(urlLocal, urlOficial, cacheKey) {
+    const cacheRaw = localStorage.getItem(cacheKey);
+
+    try {
+        const r = await fetch(urlLocal);
+        if (r.ok) {
+            const data = await r.json();
+            if (data && (data.data || Array.isArray(data.data))) {
+                localStorage.setItem(cacheKey, JSON.stringify({ salvo_em: Date.now(), data }));
+                return data;
+            }
+        }
+    } catch (e) {
+        console.warn('Proxy local falhou:', urlLocal, e);
+    }
+
+    try {
+        const r2 = await fetch(urlOficial, { headers: { 'X-Api-Key': API_KEY } });
+        if (r2.ok) {
+            const data = await r2.json();
+            if (data && (data.data || Array.isArray(data.data))) {
+                localStorage.setItem(cacheKey, JSON.stringify({ salvo_em: Date.now(), data }));
+                return data;
+            }
+        }
+    } catch (e) {
+        console.warn('API oficial direta falhou:', urlOficial, e);
+    }
+
+    if (cacheRaw) {
+        return JSON.parse(cacheRaw).data;
+    }
+
+    throw new Error('Sem dados disponíveis para ' + cacheKey);
+}
+
+async function carregar() {
+    try {
+        const [dSet, dCartas, rCol, rWish] = await Promise.all([
+            buscarJsonComFallback(
+                `/api/tcg/set/${SET_ID}`,
+                `https://api.pokemontcg.io/v2/sets/${encodeURIComponent(SET_ID)}`,
+                `tcg_set_${SET_ID}_v2`
+            ),
+            buscarJsonComFallback(
+                `/api/tcg/cards/${SET_ID}`,
+                `https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent('set.id:' + SET_ID)}&orderBy=number&pageSize=500`,
+                `tcg_cards_${SET_ID}_v2`
+            ),
+            fetch(`/api/minhas-cartas/${SET_ID}`).then(r => r.json()),
+            fetch(`/api/wishlist/${SET_ID}`).then(r => r.json()).catch(() => ({ desejadas: [] }))
+        ]);
+
+        const dCol = rCol;
+
+        const set = dSet.data;
+
+        document.getElementById('setLogo').src = set.images?.logo || '';
+        document.getElementById('setName').textContent = set.name;
+        document.getElementById('setMeta').textContent = `${set.series} · ${set.releaseDate} · ${set.total} cartas`;
+        document.title = `${set.name} — Minha Pokédex TCG`;
+
+        coletadas = new Set(dCol.coletadas);
+        desejadas = new Set((rWish && rWish.desejadas) ? rWish.desejadas : []);
+        todasCartas = dCartas.data;
+
+        atualizarProg();
+        renderizar();
+        carregarDisponibilidadePtbr();
+
+    } catch(e) {
+        document.getElementById('cardsGrid').innerHTML = `
+            <p style="color:rgba(255,255,255,.75);grid-column:1/-1;text-align:center;padding:3rem;font-weight:900">
+                Erro ao carregar cartas. Verifique a internet ou abra novamente uma coleção já carregada.
+            </p>
+        `;
+    }
+}
+
+function atualizarProg() {
+    const qtd = coletadas.size;
+    const tot = todasCartas.length;
+    const pct = tot ? Math.round(qtd / tot * 100) : 0;
+
+    document.getElementById('progTxt').textContent = `${qtd} de ${tot} cartas coletadas`;
+    document.getElementById('progPct').textContent = `${pct}%`;
+    document.getElementById('progFill').style.width = `${pct}%`;
+}
+
+
+function classeRaridade(rarity) {
+    const r = (rarity || '').toLowerCase();
+    if (r.includes('secret') || r.includes('rainbow') || r.includes('hyper')) return 'rarity-secret';
+    if (r.includes('ultra') || r.includes('illustration') || r.includes('special') || r.includes('rare holo') || r.includes('promo')) return 'rarity-ultra';
+    if (r.includes('rare')) return 'rarity-rare';
+    if (r.includes('uncommon')) return 'rarity-uncommon';
+    return 'rarity-common';
+}
+
+function chipRaridade(c) {
+    if (!c.rarity) return '';
+    return `<div class="rarity-chip">${c.rarity}</div>`;
+}
+
+function wishlistBtnCard(c) {
+    const on = desejadas.has(c.id);
+    return `<button class="wishlist-card-btn ${on ? 'on' : ''}" title="${on ? 'Remover dos desejos' : 'Adicionar aos desejos'}" onclick="event.stopPropagation(); toggleWishlistDireto('${c.id}')"><i class="fas fa-heart"></i></button>`;
+}
+
+function dadosCartaParaWishlist(c) {
+    return {
+        card_id: c.id,
+        set_id: SET_ID,
+        nome: c.name || '',
+        imagem: c.images?.small || '',
+        raridade: c.rarity || ''
+    };
+}
+
+async function toggleWishlistDireto(id) {
+    const c = todasCartas.find(x => x.id === id);
+    if (!c) return;
+    try {
+        const res = await fetch('/api/wishlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dadosCartaParaWishlist(c))
+        });
+        const data = await res.json();
+        if (data.status === 'adicionada') {
+            desejadas.add(c.id);
+            showToast(`${c.name} entrou na lista de desejos!`, 'info');
+        } else {
+            desejadas.delete(c.id);
+            showToast(`${c.name} saiu da lista de desejos.`, 'remove');
+        }
+        renderizar();
+        if (cartaAtual && cartaAtual.id === c.id) atualizarWishlistModal();
+    } catch(e) {
+        showToast('Erro ao atualizar lista de desejos.', 'remove');
+    }
+}
+
+function renderizar() {
+    let lista = todasCartas;
+
+    if (filtroAtivo === 'coletadas') {
+        lista = lista.filter(c => coletadas.has(c.id));
+    }
+
+    if (filtroAtivo === 'faltando') {
+        lista = lista.filter(c => !coletadas.has(c.id));
+    }
+
+    if (filtroAtivo === 'ptbr') {
+        lista = lista.filter(c => statusPtbrCarta(c) === 'sim');
+    }
+
+    if (filtroAtivo === 'semptbr') {
+        lista = lista.filter(c => statusPtbrCarta(c) === 'nao');
+    }
+
+    if (buscaTxt) {
+        lista = lista.filter(c => c.name.toLowerCase().includes(buscaTxt));
+    }
+
+    const grid = document.getElementById('cardsGrid');
+
+    if (!lista.length) {
+        grid.innerHTML = `
+            <p style="color:rgba(255,255,255,.75);grid-column:1/-1;text-align:center;padding:3rem;font-weight:900">
+                Nenhuma carta encontrada.
+            </p>
+        `;
+        return;
+    }
+
+    grid.innerHTML = lista.map(c => `
+        <div class="card-item ${coletadas.has(c.id) ? 'coletada' : ''} ${classeRaridade(c.rarity)}" onclick="abrirModal('${c.id}')" data-id="${c.id}">
+            ${labelPtbrCarta(c)}
+            ${wishlistBtnCard(c)}
+            ${chipRaridade(c)}
+            <img src="${c.images?.small || ''}" alt="${c.name}" loading="lazy" decoding="async" onerror="this.style.display='none'">
+            <div class="card-num">${c.number} · ${c.name}</div>
+        </div>
+    `).join('');
+}
+
+function filtrar(tipo, btn) {
+    document.querySelectorAll('.fbt').forEach(b => b.classList.remove('on'));
+
+    btn.classList.add('on');
+    filtroAtivo = tipo;
+
+    renderizar();
+}
+
+function buscarCarta(v) {
+    buscaTxt = v.toLowerCase();
+    renderizar();
+}
+
+function abrirModal(id) {
+    cartaAtual = todasCartas.find(c => c.id === id);
+
+    if (!cartaAtual) return;
+
+    const imgUrl = cartaAtual.images?.large || cartaAtual.images?.small || '';
+
+    document.getElementById('mImg').src = imgUrl;
+    document.getElementById('lupaImg').src = imgUrl;
+    document.getElementById('mNome').textContent = cartaAtual.name;
+    document.getElementById('mNum').textContent = cartaAtual.number || '—';
+    document.getElementById('mRarity').textContent = cartaAtual.rarity || '—';
+    document.getElementById('mArtist').textContent = cartaAtual.artist || '—';
+
+    const tipos = cartaAtual.types?.join(', ') || cartaAtual.supertype || '—';
+    document.getElementById('mType').textContent = tipos;
+
+    const badges = [];
+
+    if (cartaAtual.supertype) {
+        badges.push(`<span class="badge-pill blue">${cartaAtual.supertype}</span>`);
+    }
+
+    if (cartaAtual.subtypes) {
+        cartaAtual.subtypes.forEach(s => {
+            badges.push(`<span class="badge-pill">${s}</span>`);
+        });
+    }
+
+    if (cartaAtual.set?.name) {
+        badges.push(`<span class="badge-pill gold">${cartaAtual.set.name}</span>`);
+    }
+
+    document.getElementById('mBadges').innerHTML = badges.join('');
+
+    atualizarStatusModal();
+    atualizarWishlistModal();
+    atualizarPtbrModal();
+
+    document.getElementById('overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    const img = document.getElementById('mImg');
+
+    img.onload = () => inicializarLupa();
+
+    if (img.complete) {
+        inicializarLupa();
+    }
+}
+
+function atualizarPtbrModal() {
+    if (!cartaAtual) return;
+
+    const box = document.getElementById('mPtbr');
+    const st = statusPtbrCarta(cartaAtual);
+    const numero = normalizarNumeroCarta(cartaAtual.number);
+    const nomePtbr = ptbrDisponibilidade.nomes?.[numero] || '';
+
+    if (st === 'sim') {
+        box.className = 'ptbr-box sim';
+        box.innerHTML = `
+            <i class="fas fa-check-circle"></i>
+            <span>
+                Possui versão/registro em Português-BR.
+                ${nomePtbr ? `<small>Nome PT-BR localizado: ${nomePtbr}</small>` : ''}
+            </span>
+        `;
+    } else if (st === 'nao') {
+        box.className = 'ptbr-box nao';
+        box.innerHTML = `
+            <i class="fas fa-minus-circle"></i>
+            <span>Não localizamos confirmação de versão em Português-BR para esta carta nesta base.</span>
+        `;
+    } else {
+        box.className = 'ptbr-box unk';
+        box.innerHTML = `
+            <i class="fas fa-language"></i>
+            <span>Verificando disponibilidade em Português-BR...</span>
+        `;
+    }
+}
+
+function atualizarStatusModal() {
+    const tem = coletadas.has(cartaAtual.id);
+    const status = document.getElementById('mStatus');
+    const btn = document.getElementById('btnCol');
+
+    if (tem) {
+        status.className = 'status-box sim';
+        status.innerHTML = `
+            <i class="fas fa-check-circle"></i>
+            <span>Você possui esta carta ✨</span>
+        `;
+
+        btn.className = 'btn-col rem';
+        btn.innerHTML = `
+            <i class="fas fa-minus"></i> Remover da coleção
+        `;
+    } else {
+        status.className = 'status-box nao';
+        status.innerHTML = `
+            <i class="fas fa-times-circle"></i>
+            <span>Você ainda não possui esta carta</span>
+        `;
+
+        btn.className = 'btn-col add';
+        btn.innerHTML = `
+            <i class="fas fa-plus"></i> Adicionar à coleção
+        `;
+    }
+}
+
+
+function atualizarWishlistModal() {
+    if (!cartaAtual) return;
+    const tem = desejadas.has(cartaAtual.id);
+    const st = document.getElementById('mWishStatus');
+    const btn = document.getElementById('btnWish');
+    if (tem) {
+        st.innerHTML = `<i class="fas fa-heart"></i><span>Esta carta está na sua lista de desejos.</span>`;
+        btn.className = 'btn-wish';
+        btn.innerHTML = `<i class="fas fa-heart-crack"></i> Remover dos desejos`;
+    } else {
+        st.innerHTML = `<i class="far fa-heart"></i><span>Adicione esta carta à lista de desejos para lembrar de procurar depois.</span>`;
+        btn.className = 'btn-wish off';
+        btn.innerHTML = `<i class="fas fa-heart"></i> Quero esta carta`;
+    }
+}
+
+async function toggleWishlist() {
+    if (!cartaAtual) return;
+    await toggleWishlistDireto(cartaAtual.id);
+    atualizarWishlistModal();
+}
+
+function fechar() {
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow = '';
+    cartaAtual = null;
+    limparLupa();
+}
+
+function fecharSe(e) {
+    if (e.target === document.getElementById('overlay')) {
+        fechar();
+    }
+}
+
+function inicializarLupa() {
+    const wrap = document.getElementById('cardZoomWrap');
+    const lupa = document.getElementById('lupa');
+    const lupaImg = document.getElementById('lupaImg');
+
+    const ZOOM = 2;
+    const LUPA_R = 65;
+
+    function moverLupa(e) {
+        const rect = wrap.getBoundingClientRect();
+
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        lupa.style.left = x + 'px';
+        lupa.style.top = y + 'px';
+        lupa.style.display = 'block';
+
+        const imgX = -(x * ZOOM - LUPA_R);
+        const imgY = -(y * ZOOM - LUPA_R);
+
+        lupaImg.style.left = imgX + 'px';
+        lupaImg.style.top = imgY + 'px';
+        lupaImg.style.width = (rect.width * ZOOM) + 'px';
+    }
+
+    function esconderLupa() {
+        lupa.style.display = 'none';
+    }
+
+    if (wrap._moverLupa) {
+        wrap.removeEventListener('mousemove', wrap._moverLupa);
+    }
+
+    if (wrap._esconderLupa) {
+        wrap.removeEventListener('mouseleave', wrap._esconderLupa);
+    }
+
+    wrap._moverLupa = moverLupa;
+    wrap._esconderLupa = esconderLupa;
+
+    wrap.addEventListener('mousemove', moverLupa);
+    wrap.addEventListener('mouseleave', esconderLupa);
+}
+
+function limparLupa() {
+    const wrap = document.getElementById('cardZoomWrap');
+
+    if (wrap._moverLupa) {
+        wrap.removeEventListener('mousemove', wrap._moverLupa);
+    }
+
+    if (wrap._esconderLupa) {
+        wrap.removeEventListener('mouseleave', wrap._esconderLupa);
+    }
+
+    document.getElementById('lupa').style.display = 'none';
+}
+
+async function toggleColetar() {
+    if (!cartaAtual) return;
+
+    try {
+        const res = await fetch('/api/colecionar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                card_id: cartaAtual.id,
+                set_id: SET_ID
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.status === 'coletada') {
+            coletadas.add(cartaAtual.id);
+            showToast(`${cartaAtual.name} adicionada! ✨`, 'success');
+        } else {
+            coletadas.delete(cartaAtual.id);
+            showToast(`${cartaAtual.name} removida.`, 'remove');
+        }
+
+        atualizarProg();
+        atualizarStatusModal();
+
+        const el = document.querySelector(`[data-id="${cartaAtual.id}"]`);
+
+        if (el) {
+            if (coletadas.has(cartaAtual.id)) {
+                el.classList.add('coletada');
+            } else {
+                el.classList.remove('coletada');
+            }
+        }
+
+    } catch(e) {
+        showToast('Erro ao salvar.', 'remove');
+    }
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        fechar();
+    }
+});
+
+carregar();
+</script>
+{% endblock %}

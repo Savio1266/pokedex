@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Redefinir senha — Minha Pokédex TCG{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, rgba(214,40,40,.28), transparent 34%),
+            radial-gradient(circle at top right, rgba(53,201,255,.16), transparent 35%),
+            linear-gradient(135deg, #070a10, #111827 55%, #080b12);
+    }
+
+    .auth-page {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .auth-shell {
+        width: min(100%, 520px);
+        background: linear-gradient(145deg, #d62828, #8b1111);
+        border: 4px solid rgba(0,0,0,.65);
+        border-radius: 32px;
+        padding: 1rem;
+        box-shadow: 0 30px 80px rgba(0,0,0,.68), inset 0 3px 0 rgba(255,255,255,.25);
+    }
+
+    .auth-screen {
+        background: linear-gradient(180deg, #101820, #162633);
+        border: 4px solid rgba(0,0,0,.7);
+        border-radius: 24px;
+        padding: clamp(1.2rem, 4vw, 2rem);
+        box-shadow: inset 0 0 35px rgba(53,201,255,.08), 0 8px 0 rgba(0,0,0,.25);
+    }
+
+    .auth-title {
+        font-family: 'Cinzel', serif;
+        color: #ffd166;
+        font-size: clamp(1.45rem, 4vw, 2rem);
+        font-weight: 900;
+        margin-bottom: .45rem;
+    }
+
+    .auth-text {
+        color: rgba(232,250,255,.75);
+        font-weight: 800;
+        line-height: 1.55;
+        margin-bottom: 1.25rem;
+    }
+
+    .field { margin-bottom: 1rem; }
+    .field label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: .78rem;
+        font-weight: 900;
+        color: #35c9ff;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+    }
+    .field input {
+        width: 100%;
+        padding: 14px 15px;
+        border: 2px solid rgba(53,201,255,.26);
+        outline: none;
+        border-radius: 14px;
+        background: #071018;
+        color: #e8faff;
+        font-size: .95rem;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 800;
+        box-shadow: inset 0 0 18px rgba(0,0,0,.45);
+    }
+    .field input:focus { border-color: #35c9ff; }
+
+    .btn-auth {
+        width: 100%;
+        border: 2px solid rgba(0,0,0,.35);
+        cursor: pointer;
+        padding: 14px 18px;
+        border-radius: 16px;
+        font-weight: 900;
+        font-size: 1rem;
+        transition: .18s;
+        font-family: 'Nunito', sans-serif;
+        box-shadow: 0 6px 0 rgba(0,0,0,.30);
+        background: linear-gradient(145deg, #ffd166, #e7a928);
+        color: #171002;
+    }
+    .btn-auth:hover { transform: translateY(-2px); }
+
+    .flash-msg {
+        background: rgba(255,90,90,.14);
+        border: 1px solid rgba(255,90,90,.32);
+        color: #ffc4c4;
+        padding: 10px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        font-weight: 800;
+        font-size: .9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-screen">
+            <h1 class="auth-title"><i class="fas fa-lock"></i> Nova senha</h1>
+            <p class="auth-text">Digite sua nova senha para recuperar o acesso à sua coleção.</p>
+
+            {% with msgs = get_flashed_messages(with_categories=true) %}
+                {% if msgs %}
+                    {% for cat, msg in msgs %}
+                        <div class="flash-msg">{{ msg }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="field">
+                    <label>Nova senha</label>
+                    <input type="password" name="senha" required minlength="4" autocomplete="new-password">
+                </div>
+                <div class="field">
+                    <label>Confirmar nova senha</label>
+                    <input type="password" name="confirmar" required minlength="4" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn-auth"><i class="fas fa-save"></i> Salvar nova senha</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

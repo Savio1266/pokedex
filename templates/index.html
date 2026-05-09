@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Pokédex TCG</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#d62828">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --dex-red: #d62828;
+            --dex-red-dark: #8b1111;
+            --dex-blue: #35c9ff;
+            --dex-yellow: #ffd166;
+            --dex-green: #55ef8f;
+            --dex-screen: #101820;
+            --dex-screen-2: #162633;
+            --dex-black: #05070a;
+            --dex-white: #e8faff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Nunito', sans-serif;
+            color: #fff;
+            background:
+                radial-gradient(circle at top left, rgba(214,40,40,.28), transparent 34%),
+                radial-gradient(circle at top right, rgba(53,201,255,.16), transparent 35%),
+                linear-gradient(135deg, #070a10, #111827 55%, #080b12);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-wrap {
+            flex: 1;
+            padding: 1.2rem;
+        }
+
+        .dex-shell {
+            min-height: calc(100vh - 2.4rem);
+            background: linear-gradient(145deg, var(--dex-red), var(--dex-red-dark));
+            border: 4px solid rgba(0,0,0,.68);
+            border-radius: 34px;
+            overflow: hidden;
+            box-shadow:
+                0 30px 90px rgba(0,0,0,.72),
+                inset 0 3px 0 rgba(255,255,255,.25),
+                inset 0 -10px 22px rgba(0,0,0,.36);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dex-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(120deg, rgba(255,255,255,.16), transparent 24%, transparent 70%, rgba(0,0,0,.16)),
+                radial-gradient(circle at 18% 8%, rgba(255,255,255,.18), transparent 18%);
+            pointer-events: none;
+        }
+
+        .topbar {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.2rem 1.5rem;
+            background: rgba(0,0,0,.14);
+            border-bottom: 4px solid rgba(0,0,0,.45);
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .dex-lens {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 34% 28%, #fff 0 9%, #91edff 10% 24%, #35c9ff 25% 58%, #087ca7 59% 100%);
+            border: 6px solid #f8f9fa;
+            box-shadow:
+                0 0 0 4px rgba(0,0,0,.55),
+                0 0 28px rgba(53,201,255,.55),
+                inset -8px -10px 18px rgba(0,0,0,.3);
+            flex-shrink: 0;
+        }
+
+        .dex-lights {
+            display: flex;
+            gap: .5rem;
+            align-self: flex-start;
+            padding-top: .35rem;
+        }
+
+        .dex-light {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            border: 2px solid rgba(0,0,0,.55);
+            box-shadow: inset -3px -4px 6px rgba(0,0,0,.28);
+        }
+
+        .dex-light.red { background: #ff4757; }
+        .dex-light.yellow { background: var(--dex-yellow); }
+        .dex-light.green { background: var(--dex-green); }
+
+        .logo {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.25rem, 2vw, 2rem);
+            font-weight: 900;
+            color: var(--dex-yellow);
+            text-shadow: 0 3px 12px rgba(0,0,0,.45);
+            line-height: 1.1;
+        }
+
+        .logo span {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .logo small {
+            display: block;
+            margin-top: .25rem;
+            font-family: 'Nunito', sans-serif;
+            font-size: .72rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.68);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: .75rem;
+            align-items: center;
+        }
+
+        .nav-buttons button {
+            border: 2px solid rgba(0,0,0,.35);
+            cursor: pointer;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-weight: 900;
+            transition: .18s;
+            font-family: 'Nunito', sans-serif;
+            box-shadow: 0 6px 0 rgba(0,0,0,.30);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .nav-buttons button:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-login {
+            background: linear-gradient(145deg, #263241, #111827);
+            color: #fff;
+        }
+
+        .btn-cadastro {
+            background: linear-gradient(145deg, var(--dex-yellow), #e7a928);
+            color: #171002;
+        }
+
+        .hero {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 1.4rem;
+            align-items: stretch;
+        }
+
+        .hero-main,
+        .hero-side {
+            background: rgba(0,0,0,.24);
+            border: 3px solid rgba(0,0,0,.45);
+            border-radius: 28px;
+            padding: 1rem;
+            box-shadow: inset 0 0 22px rgba(0,0,0,.35);
+        }
+
+        .hero-screen {
+            height: 100%;
+            background:
+                linear-gradient(180deg, var(--dex-screen), var(--dex-screen-2));
+            border: 4px solid rgba(0,0,0,.7);
+            border-radius: 24px;
+            padding: clamp(1.2rem, 3vw, 2.2rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow:
+                inset 0 0 35px rgba(53,201,255,.08),
+                0 8px 0 rgba(0,0,0,.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-screen::before {
+            content: "";
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            border: 42px solid rgba(255,255,255,.035);
+            right: -155px;
+            bottom: -170px;
+        }
+
+        .hero-screen::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: .45;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .badge {
+            width: fit-content;
+            background: rgba(53,201,255,.10);
+            border: 1px solid rgba(53,201,255,.32);
+            color: #b9f4ff;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: .82rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 1.3rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.6rem, 6vw, 5.6rem);
+            line-height: .98;
+            margin-bottom: 1.3rem;
+            text-shadow: 0 6px 24px rgba(0,0,0,.55);
+        }
+
+        .grad {
+            background: linear-gradient(120deg, var(--dex-yellow), #ffe680, var(--dex-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 900px;
+            font-size: clamp(1rem, 1.3vw, 1.2rem);
+            line-height: 1.7;
+            font-weight: 800;
+            color: rgba(232,250,255,.82);
+            text-shadow: 0 3px 12px rgba(0,0,0,.35);
+        }
+
+        .hero-actions {
+            margin-top: 1.6rem;
+            display: flex;
+            gap: .8rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-btn {
+            border: 2px solid rgba(0,0,0,.35);
+            cursor: pointer;
+            padding: 13px 20px;
+            border-radius: 16px;
+            font-weight: 900;
+            transition: .18s;
+            font-family: 'Nunito', sans-serif;
+            box-shadow: 0 6px 0 rgba(0,0,0,.30);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .hero-btn.primary {
+            background: linear-gradient(145deg, var(--dex-yellow), #e7a928);
+            color: #171002;
+        }
+
+        .hero-btn.secondary {
+            background: linear-gradient(145deg, #263241, #111827);
+            color: #fff;
+        }
+
+        .side-panel {
+            height: 100%;
+            background:
+                linear-gradient(180deg, var(--dex-screen), var(--dex-screen-2));
+            border: 4px solid rgba(0,0,0,.7);
+            border-radius: 24px;
+            padding: 1rem;
+            box-shadow:
+                inset 0 0 35px rgba(53,201,255,.08),
+                0 8px 0 rgba(0,0,0,.25);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .panel-title {
+            font-size: .76rem;
+            font-weight: 1000;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--dex-blue);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .mini-screen {
+            background: linear-gradient(145deg, #e8faff, #c7eef7);
+            border: 6px solid #111827;
+            border-radius: 20px;
+            padding: 1rem;
+            color: #0b1620;
+            box-shadow: inset 0 0 22px rgba(0,0,0,.15);
+        }
+
+        .mini-screen h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            font-weight: 900;
+            margin-bottom: .45rem;
+        }
+
+        .mini-screen p {
+            font-size: .86rem;
+            font-weight: 800;
+            line-height: 1.45;
+            color: rgba(11,22,32,.72);
+        }
+
+        .feature-list {
+            display: grid;
+            gap: .75rem;
+        }
+
+        .feature {
+            background: rgba(0,0,0,.26);
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 16px;
+            padding: .85rem;
+            display: flex;
+            gap: .75rem;
+            align-items: flex-start;
+        }
+
+        .feature i {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: linear-gradient(145deg, var(--dex-yellow), #e7a928);
+            color: #171002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 0 rgba(0,0,0,.25);
+        }
+
+        .feature strong {
+            display: block;
+            font-size: .9rem;
+            color: #fff;
+            font-weight: 900;
+            margin-bottom: 2px;
+        }
+
+        .feature span {
+            display: block;
+            font-size: .78rem;
+            line-height: 1.35;
+            color: rgba(232,250,255,.68);
+            font-weight: 800;
+        }
+
+        footer {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 18px 20px;
+            font-size: .8rem;
+            line-height: 1.8;
+            background: rgba(0,0,0,.24);
+            border-top: 4px solid rgba(0,0,0,.35);
+            color: rgba(255,255,255,.72);
+        }
+
+        footer strong {
+            color: #fff;
+        }
+
+        footer a {
+            color: var(--dex-yellow);
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.78);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(145deg, var(--dex-red), var(--dex-red-dark));
+            border: 4px solid rgba(0,0,0,.65);
+            border-radius: 28px;
+            padding: 1rem;
+            box-shadow:
+                0 30px 80px rgba(0,0,0,.75),
+                inset 0 3px 0 rgba(255,255,255,.2);
+            position: relative;
+        }
+
+        .modal-inner {
+            background: linear-gradient(180deg, var(--dex-screen), var(--dex-screen-2));
+            border: 4px solid rgba(0,0,0,.7);
+            border-radius: 22px;
+            padding: 1.4rem;
+            box-shadow: inset 0 0 30px rgba(53,201,255,.08);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 16px;
+            background: linear-gradient(145deg, #263241, #111827);
+            color: #fff;
+            border: 2px solid rgba(0,0,0,.35);
+            width: 38px;
+            height: 38px;
+            border-radius: 14px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0,0,0,.3);
+        }
+
+        .modal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--dex-yellow);
+            margin-bottom: 1rem;
+            padding-right: 2.2rem;
+        }
+
+        .modal-subtitle {
+            margin-top: -0.55rem;
+            margin-bottom: 1.2rem;
+            color: rgba(232,250,255,.68);
+            font-size: .86rem;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .field {
+            margin-bottom: 1rem;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: .78rem;
+            font-weight: 900;
+            color: var(--dex-blue);
+            text-transform: uppercase;
+            letter-spacing: .7px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 2px solid rgba(53,201,255,.26);
+            outline: none;
+            border-radius: 14px;
+            background: #071018;
+            color: #e8faff;
+            font-size: .95rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            box-shadow: inset 0 0 18px rgba(0,0,0,.45);
+        }
+
+        .field input:focus {
+            border-color: var(--dex-blue);
+        }
+
+        .btn-form {
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: .18s;
+            font-family: 'Nunito', sans-serif;
+            border: 2px solid rgba(0,0,0,.35);
+            box-shadow: 0 6px 0 rgba(0,0,0,.3);
+        }
+
+        .btn-form:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-form-login {
+            background: linear-gradient(145deg, var(--dex-yellow), #e7a928);
+            color: #171002;
+        }
+
+        .btn-form-cadastro {
+            background: linear-gradient(145deg, #263241, #111827);
+            color: #fff;
+        }
+
+        .flash-msg {
+            background: rgba(255,90,90,.14);
+            border: 1px solid rgba(255,90,90,.32);
+            color: #ffc4c4;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-weight: 800;
+            font-size: .9rem;
+        }
+
+        @media(max-width: 1050px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-side {
+                order: -1;
+            }
+        }
+
+        @media(max-width: 720px) {
+            .page-wrap {
+                padding: .8rem;
+            }
+
+            .dex-shell {
+                min-height: calc(100vh - 1.6rem);
+                border-radius: 26px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1rem;
+            }
+
+            .brand-area {
+                align-items: flex-start;
+            }
+
+            .dex-lens {
+                width: 58px;
+                height: 58px;
+            }
+
+            .nav-buttons {
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .nav-buttons button {
+                width: 100%;
+                padding: 11px 10px;
+                font-size: .85rem;
+            }
+
+            .hero {
+                padding: .9rem;
+            }
+
+            .hero-main,
+            .hero-side {
+                padding: .8rem;
+            }
+
+            .hero h1 {
+                font-size: 2.7rem;
+            }
+
+            .hero-actions {
+                display: grid;
+            }
+
+            .hero-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-wrap">
+    <div class="dex-shell">
+
+        <nav class="topbar">
+            <div class="brand-area">
+                <div class="dex-lens"></div>
+
+                <div class="dex-lights">
+                    <span class="dex-light red"></span>
+                    <span class="dex-light yellow"></span>
+                    <span class="dex-light green"></span>
+                </div>
+
+                <div class="logo">
+                    Minha<span> Pokédex TCG</span>
+                    <small>Arquivo pessoal de cartas Pokémon</small>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn-login" onclick="abrirModal('modalLogin')">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+
+                <button class="btn-cadastro" onclick="abrirModal('modalCadastro')">
+                    <i class="fas fa-user-plus"></i> Criar Conta
+                </button>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="hero-main">
+                <div class="hero-screen">
+                    <div class="hero-content">
+                        <div class="badge">
+                            <i class="fas fa-bolt"></i>
+                            Pokédex TCG pessoal
+                        </div>
+
+                        <h1>
+                            Bem-vindo ao<br>
+                            <span class="grad">Minha Pokédex TCG</span>
+                        </h1>
+
+                        <p>
+                            Organize sua coleção Pokémon em um só lugar. Explore coleções oficiais,
+                            visualize cartas reais, marque as cartas que você possui e acompanhe seu
+                            progresso como treinador colecionador.
+                        </p>
+
+                        <div class="hero-actions">
+                            <button class="hero-btn primary" onclick="abrirModal('modalCadastro')">
+                                <i class="fas fa-play"></i>
+                                Começar minha jornada
+                            </button>
+
+                            <button class="hero-btn secondary" onclick="abrirModal('modalLogin')">
+                                <i class="fas fa-key"></i>
+                                Já tenho conta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="hero-side">
+                <div class="side-panel">
+                    <div class="panel-title">
+                        <i class="fas fa-satellite-dish"></i>
+                        Scanner da Pokédex
+                    </div>
+
+                    <div class="mini-screen">
+                        <h2>O que você pode fazer?</h2>
+                        <p>
+                            Sua Pokédex digital ajuda a acompanhar, organizar e visualizar
+                            o crescimento da sua coleção de cartas Pokémon TCG.
+                        </p>
+                    </div>
+
+                    <div class="feature-list">
+                        <div class="feature">
+                            <i class="fas fa-layer-group"></i>
+                            <div>
+                                <strong>Explorar coleções</strong>
+                                <span>Veja expansões oficiais e encontre suas cartas favoritas.</span>
+                            </div>
+                        </div>
+
+                        <div class="feature">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Marcar cartas</strong>
+                                <span>Registre facilmente quais cartas você já possui.</span>
+                            </div>
+                        </div>
+
+                        <div class="feature">
+                            <i class="fas fa-chart-line"></i>
+                            <div>
+                                <strong>Acompanhar progresso</strong>
+                                <span>Veja seu avanço por coleção e continue completando sua Pokédex.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <footer>
+            <strong>Minha Pokédex TCG®</strong> — sua coleção Pokémon em um só lugar.<br>
+            Desenvolvido por <strong>Wellton Sávio Morais Moura</strong>
+            · Contato:
+            <a href="mailto:saviomtm@gmail.com">saviomtm@gmail.com</a><br>
+            Dados por
+            <a href="https://pokemontcg.io" target="_blank">Pokémon TCG API</a>
+            · Pokémon é marca registrada de seus respectivos proprietários.
+        </footer>
+
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalLogin">
+    <div class="modal-card">
+        <button class="modal-close" onclick="fecharModal('modalLogin')">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <div class="modal-inner">
+            <div class="modal-title">Entrar na Pokédex</div>
+            <div class="modal-subtitle">Acesse sua coleção e continue registrando suas cartas.</div>
+
+            {% with msgs = get_flashed_messages(with_categories=true) %}
+            {% if msgs %}
+                {% for cat, msg in msgs %}
+                <div class="flash-msg">
+                    {{ msg }}
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form action="/entrar" method="POST">
+                <div class="field">
+                    <label>Usuário ou e-mail</label>
+                    <input type="text" name="nome" required autocomplete="username" placeholder="Digite seu usuário ou e-mail">
+                </div>
+
+                <div class="field">
+                    <label>Senha</label>
+                    <input type="password" name="senha" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn-form btn-form-login">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Entrar
+                </button>
+
+                <div style="text-align:center;margin-top:14px;">
+                    <a href="/esqueci-senha" style="color:var(--dex-yellow);font-weight:900;text-decoration:none;font-size:.88rem;">
+                        <i class="fas fa-key"></i> Esqueci minha senha
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalCadastro">
+    <div class="modal-card">
+        <button class="modal-close" onclick="fecharModal('modalCadastro')">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <div class="modal-inner">
+            <div class="modal-title">Criar conta</div>
+            <div class="modal-subtitle">Crie seu perfil de colecionador para salvar suas cartas.</div>
+
+            <form action="/cadastrar" method="POST">
+                <div class="field">
+                    <label>Nome de usuário</label>
+                    <input type="text" name="nome" required minlength="3" autocomplete="username">
+                </div>
+
+                <div class="field">
+                    <label>E-mail para recuperação</label>
+                    <input type="email" name="email" required autocomplete="email" placeholder="seuemail@exemplo.com">
+                </div>
+
+                <div class="field">
+                    <label>Senha</label>
+                    <input type="password" name="senha" required minlength="4" autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn-form btn-form-cadastro">
+                    <i class="fas fa-user-plus"></i>
+                    Criar conta
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+
+    function fecharModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+        overlay.addEventListener('click', function(event) {
+            if (event.target === overlay) {
+                overlay.classList.remove('open');
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+                overlay.classList.remove('open');
+            });
+        }
+    });
+</script>
+
+    <script src="/static/offline_app.js"></script>
+    <script src="/static/offline_login.js"></script>
+</body>
+</html>

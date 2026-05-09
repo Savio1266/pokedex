@@ -1,0 +1,1018 @@
+{% extends "base.html" %}
+{% block title %}Meu Perfil — Minha Pokédex TCG{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --dex-red: #d62828;
+        --dex-red-dark: #8b1111;
+        --dex-blue: #35c9ff;
+        --dex-yellow: #ffd166;
+        --dex-green: #55ef8f;
+        --dex-screen: #101820;
+        --dex-screen-2: #162633;
+    }
+
+    body {
+        background:
+            radial-gradient(circle at top left, rgba(214,40,40,.25), transparent 34%),
+            radial-gradient(circle at top right, rgba(53,201,255,.14), transparent 35%),
+            linear-gradient(135deg, #070a10, #111827 55%, #080b12);
+    }
+
+    .perfil-page {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .perfil-shell {
+        background: linear-gradient(145deg, rgba(214,40,40,.96), rgba(139,17,17,.96));
+        border: 4px solid rgba(0,0,0,.65);
+        border-radius: 34px;
+        overflow: hidden;
+        box-shadow:
+            0 32px 86px rgba(0,0,0,.65),
+            inset 0 3px 0 rgba(255,255,255,.25),
+            inset 0 -10px 22px rgba(0,0,0,.35);
+        position: relative;
+    }
+
+    .perfil-shell::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(120deg, rgba(255,255,255,.15), transparent 28%, transparent 70%, rgba(0,0,0,.16)),
+            radial-gradient(circle at 20% 8%, rgba(255,255,255,.2), transparent 18%);
+        pointer-events: none;
+    }
+
+    .perfil-top {
+        position: relative;
+        z-index: 2;
+        padding: 1.4rem 1.6rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 4px solid rgba(0,0,0,.45);
+        background: rgba(0,0,0,.13);
+    }
+
+    .perfil-lens {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 34% 28%, #fff 0 9%, #91edff 10% 24%, #35c9ff 25% 58%, #087ca7 59% 100%);
+        border: 6px solid #f8f9fa;
+        box-shadow: 0 0 0 4px rgba(0,0,0,.55), 0 0 28px rgba(53,201,255,.5);
+        flex-shrink: 0;
+    }
+
+    .perfil-lights {
+        display: flex;
+        gap: .55rem;
+        align-self: flex-start;
+        padding-top: .45rem;
+    }
+
+    .perfil-light {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid rgba(0,0,0,.55);
+        box-shadow: inset -3px -4px 6px rgba(0,0,0,.28);
+    }
+
+    .perfil-light.red { background: #ff4757; }
+    .perfil-light.yellow { background: #ffd166; }
+    .perfil-light.green { background: #55ef8f; }
+
+    .perfil-title-area {
+        margin-left: auto;
+        text-align: right;
+        color: #fff;
+    }
+
+    .perfil-label {
+        font-size: .78rem;
+        font-weight: 1000;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: rgba(255,255,255,.72);
+    }
+
+    .perfil-title-area h1 {
+        margin: 0;
+        font-family: 'Cinzel', serif;
+        font-size: clamp(1.55rem, 3vw, 2.7rem);
+        font-weight: 900;
+        line-height: 1.1;
+        text-shadow: 0 3px 0 rgba(0,0,0,.35);
+    }
+
+    .perfil-title-area h1 span { color: var(--dex-yellow); }
+
+    .perfil-title-area p {
+        margin-top: .35rem;
+        font-size: .9rem;
+        font-weight: 800;
+        color: rgba(255,255,255,.78);
+    }
+
+    .perfil-body {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 1.4rem;
+        padding: 1.5rem;
+    }
+
+    .perfil-card,
+    .perfil-editor {
+        background: rgba(0,0,0,.24);
+        border: 3px solid rgba(0,0,0,.45);
+        border-radius: 28px;
+        padding: 1rem;
+        box-shadow: inset 0 0 22px rgba(0,0,0,.35);
+    }
+
+    .perfil-screen {
+        min-height: 100%;
+        background: linear-gradient(180deg, rgba(16,24,32,.96), rgba(22,38,51,.96));
+        border: 4px solid rgba(0,0,0,.7);
+        border-radius: 24px;
+        padding: 1.2rem;
+        box-shadow: inset 0 0 35px rgba(53,201,255,.07), 0 8px 0 rgba(0,0,0,.25);
+    }
+
+    .small-title {
+        font-size: .76rem;
+        font-weight: 1000;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--dex-blue);
+        margin-bottom: .9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .avatar-frame {
+        background: linear-gradient(145deg, #e8faff, #c7eef7);
+        border: 7px solid #111827;
+        border-radius: 24px;
+        padding: 1rem;
+        color: #0b1620;
+        text-align: center;
+        box-shadow: inset 0 0 22px rgba(0,0,0,.15);
+    }
+
+    .avatar-big {
+        width: 156px;
+        height: 156px;
+        border-radius: 50%;
+        margin: 0 auto .9rem;
+        overflow: hidden;
+        border: 6px solid #111827;
+        background: radial-gradient(circle at 35% 30%, #fff 0 10%, #91edff 11% 28%, #35c9ff 29% 65%, #087ca7 66%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        box-shadow: 0 14px 35px rgba(0,0,0,.28), 0 0 24px rgba(53,201,255,.35);
+    }
+
+    .avatar-big img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: center center;
+    }
+
+    .avatar-frame h2 {
+        font-family: 'Cinzel', serif;
+        font-size: 1.25rem;
+        margin: 0;
+    }
+
+    .avatar-frame p {
+        margin-top: .25rem;
+        font-weight: 900;
+        color: rgba(11,22,32,.65);
+        font-size: .85rem;
+    }
+
+    .stats-profile {
+        display: grid;
+        gap: .75rem;
+        margin-top: 1rem;
+    }
+
+    .profile-stat {
+        background: rgba(0,0,0,.28);
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 18px;
+        padding: .9rem;
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+    }
+
+    .profile-stat i {
+        width: 44px;
+        height: 44px;
+        border-radius: 15px;
+        background: linear-gradient(145deg, var(--dex-yellow), #e7a928);
+        color: #171002;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+    }
+
+    .profile-stat .val {
+        font-family: 'Cinzel', serif;
+        font-size: 1.5rem;
+        font-weight: 1000;
+        color: var(--dex-yellow);
+        line-height: 1;
+    }
+
+    .profile-stat .lbl {
+        font-size: .72rem;
+        font-weight: 1000;
+        color: rgba(215,249,255,.62);
+        text-transform: uppercase;
+        letter-spacing: .9px;
+        margin-top: 2px;
+    }
+
+
+
+    .achievements-box {
+        margin-top: 1rem;
+        background: rgba(0,0,0,.28);
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 20px;
+        padding: .9rem;
+    }
+
+    .achievements-title {
+        font-size: .74rem;
+        font-weight: 1000;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--dex-yellow);
+        margin-bottom: .75rem;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .achievement-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .55rem;
+    }
+
+    .achievement {
+        border-radius: 15px;
+        padding: .7rem;
+        background: rgba(255,255,255,.045);
+        border: 1px solid rgba(255,255,255,.08);
+        color: rgba(215,249,255,.66);
+        min-height: 92px;
+    }
+
+    .achievement.ok {
+        background: linear-gradient(145deg, rgba(255,209,102,.16), rgba(53,201,255,.08));
+        border-color: rgba(255,209,102,.28);
+        color: #fff;
+        box-shadow: 0 0 18px rgba(255,209,102,.1);
+    }
+
+    .achievement i {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.08);
+        color: rgba(255,255,255,.58);
+        margin-bottom: .45rem;
+    }
+
+    .achievement.ok i { background: linear-gradient(145deg, var(--dex-yellow), #e7a928); color: #171002; }
+    .achievement strong { display: block; font-size: .78rem; line-height: 1.15; }
+    .achievement span { display: block; margin-top: .25rem; font-size: .66rem; font-weight: 800; opacity: .72; line-height: 1.2; }
+
+    .form-box {
+        background: linear-gradient(145deg, #e8faff, #c7eef7);
+        border: 8px solid #111827;
+        border-radius: 24px;
+        padding: 1.2rem;
+        color: #0b1620;
+        box-shadow: inset 0 0 22px rgba(0,0,0,.15), 0 10px 0 rgba(0,0,0,.25);
+    }
+
+    .form-group { margin-bottom: 1rem; }
+
+    .form-group label {
+        display: block;
+        font-size: .78rem;
+        font-weight: 1000;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        margin-bottom: .4rem;
+        color: rgba(11,22,32,.72);
+    }
+
+    .input-pokedex {
+        width: 100%;
+        border: 3px solid rgba(11,22,32,.85);
+        background: #f7fdff;
+        border-radius: 16px;
+        padding: 13px 15px;
+        font-size: 1rem;
+        font-weight: 900;
+        font-family: 'Nunito', sans-serif;
+        color: #0b1620;
+        outline: none;
+        box-shadow: inset 0 0 12px rgba(0,0,0,.08);
+    }
+
+    .input-pokedex:focus {
+        border-color: var(--dex-blue);
+        box-shadow: 0 0 0 4px rgba(53,201,255,.18), inset 0 0 12px rgba(0,0,0,.08);
+    }
+
+    .profile-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .75rem;
+        margin-top: 1rem;
+    }
+
+    .btn-profile {
+        border: 2px solid rgba(0,0,0,.35);
+        border-radius: 16px;
+        padding: 13px 16px;
+        font-family: 'Nunito', sans-serif;
+        font-size: .9rem;
+        font-weight: 1000;
+        cursor: pointer;
+        transition: .18s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 6px 0 rgba(0,0,0,.3);
+    }
+
+    .btn-profile:hover { transform: translateY(-2px); }
+    .btn-profile.primary { background: linear-gradient(145deg, var(--dex-yellow), #e7a928); color: #171002; }
+    .btn-profile.dark { background: linear-gradient(145deg, #263241, #111827); color: #fff; }
+    .btn-profile.green { background: linear-gradient(145deg, var(--dex-green), #14c96b); color: #061409; }
+
+    .avatar-preview-strip {
+        margin-top: 1rem;
+        display: flex;
+        gap: .75rem;
+        align-items: center;
+        color: rgba(215,249,255,.75);
+        background: rgba(0,0,0,.26);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 18px;
+        padding: .85rem;
+        font-weight: 900;
+    }
+
+    .avatar-preview-mini {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid rgba(255,209,102,.75);
+        background: #0b1118;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .avatar-preview-mini img { width: 100%; height: 100%; object-fit: cover; transform-origin: center center; }
+
+    .modal-avatar {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.78);
+        backdrop-filter: blur(12px);
+        z-index: 9998;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal-avatar.show { display: flex; }
+
+    .avatar-adjust-panel {
+        margin-top: 1rem;
+        background: rgba(0,0,0,.28);
+        border: 1px solid rgba(53,201,255,.18);
+        border-radius: 20px;
+        padding: 1rem;
+    }
+
+    .adjust-title {
+        font-size: .78rem;
+        font-weight: 1000;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--dex-blue);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: .8rem;
+    }
+
+    .adjust-grid {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .adjust-preview {
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: radial-gradient(circle at 35% 30%, #fff 0 8%, #91edff 9% 25%, #35c9ff 26% 58%, #087ca7 59% 100%);
+        border: 4px solid rgba(255,209,102,.8);
+        box-shadow: 0 0 28px rgba(53,201,255,.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #111827;
+    }
+
+    .adjust-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: center center;
+    }
+
+    .range-group { margin-bottom: .75rem; }
+
+    .range-group label {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: .35rem;
+        color: rgba(215,249,255,.78);
+        font-size: .78rem;
+        font-weight: 900;
+    }
+
+    .range-group input[type="range"] {
+        width: 100%;
+        accent-color: var(--dex-yellow);
+    }
+
+    .adjust-help {
+        margin-top: .7rem;
+        font-size: .76rem;
+        line-height: 1.35;
+        color: rgba(215,249,255,.58);
+        font-weight: 800;
+    }
+
+    .avatar-card-choice.selecionado {
+        border-color: rgba(255,209,102,.9);
+        box-shadow: 0 0 0 3px rgba(255,209,102,.16), 0 20px 45px rgba(0,0,0,.45);
+    }
+
+
+    .modal-box {
+        width: min(980px, 100%);
+        max-height: 90vh;
+        overflow: hidden;
+        border-radius: 28px;
+        border: 3px solid rgba(255,209,102,.35);
+        background: linear-gradient(180deg, rgba(16,24,32,.98), rgba(22,38,51,.98));
+        box-shadow: 0 32px 88px rgba(0,0,0,.72), 0 0 45px rgba(53,201,255,.12);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .modal-head {
+        padding: 1rem 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .modal-head h2 {
+        margin: 0;
+        font-family: 'Cinzel', serif;
+        color: var(--dex-yellow);
+        flex: 1;
+        font-size: 1.25rem;
+    }
+
+    .modal-close {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,.12);
+        background: rgba(255,255,255,.06);
+        color: #fff;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    .modal-search {
+        padding: 1rem 1.2rem;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: .75rem;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .modal-search input {
+        width: 100%;
+        background: #071018;
+        border: 2px solid rgba(53,201,255,.28);
+        color: #d7f9ff;
+        padding: 13px 15px;
+        border-radius: 16px;
+        font-size: .95rem;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 900;
+        outline: none;
+    }
+
+    .modal-results {
+        padding: 1.2rem;
+        overflow: auto;
+    }
+
+    .avatar-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: .9rem;
+    }
+
+    .avatar-card-choice {
+        border: 4px solid #111827;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #0b1118;
+        cursor: pointer;
+        box-shadow: 0 8px 0 rgba(0,0,0,.28), 0 16px 28px rgba(0,0,0,.32);
+        transition: .2s;
+        position: relative;
+    }
+
+    .avatar-card-choice:hover {
+        transform: translateY(-7px) scale(1.025);
+        box-shadow: 0 20px 44px rgba(0,0,0,.55), 0 0 24px rgba(53,201,255,.24);
+        border-color: var(--dex-yellow);
+    }
+
+    .avatar-card-choice img {
+        width: 100%;
+        aspect-ratio: 2.5/3.5;
+        object-fit: cover;
+        display: block;
+    }
+
+    .avatar-card-info {
+        padding: .65rem;
+        color: #d7f9ff;
+    }
+
+    .avatar-card-info strong {
+        display: block;
+        font-size: .8rem;
+        line-height: 1.15;
+    }
+
+    .avatar-card-info span {
+        display: block;
+        margin-top: .25rem;
+        font-size: .68rem;
+        color: rgba(215,249,255,.55);
+        font-weight: 800;
+    }
+
+    .loading-avatar,
+    .empty-avatar {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: rgba(215,249,255,.72);
+        font-weight: 900;
+    }
+
+    .flash-list {
+        margin-bottom: 1rem;
+        display: grid;
+        gap: .6rem;
+    }
+
+    .flash-item {
+        border-radius: 14px;
+        padding: .8rem 1rem;
+        background: rgba(255,209,102,.12);
+        border: 1px solid rgba(255,209,102,.28);
+        color: #ffe680;
+        font-weight: 900;
+    }
+
+    @media (max-width: 900px) {
+        .perfil-page { padding: .8rem; }
+        .perfil-body { grid-template-columns: 1fr; padding: .9rem; }
+        .perfil-top { flex-wrap: wrap; }
+        .perfil-title-area { margin-left: 0; text-align: left; }
+        .profile-actions { grid-template-columns: 1fr; }
+        .modal-search { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="perfil-page">
+    <div class="perfil-shell">
+        <div class="perfil-top">
+            <div class="perfil-lens"></div>
+            <div class="perfil-lights">
+                <span class="perfil-light red"></span>
+                <span class="perfil-light yellow"></span>
+                <span class="perfil-light green"></span>
+            </div>
+            <div class="perfil-title-area">
+                <div class="perfil-label">Central do treinador</div>
+                <h1>Meu <span>Perfil</span></h1>
+                <p>Personalize sua identidade de colecionador na Pokédex.</p>
+            </div>
+        </div>
+
+        <div class="perfil-body">
+            <aside class="perfil-card">
+                <div class="perfil-screen">
+                    <div class="small-title"><i class="fas fa-id-badge"></i> Cartão do colecionador</div>
+                    <div class="avatar-frame">
+                        <div class="avatar-big" id="avatarGrande">
+                            {% if usuario.avatar_imagem %}
+                                <img src="{{ usuario.avatar_imagem }}" alt="Avatar de {{ usuario.nome_exibicao }}" style="object-position: {{ usuario.avatar_pos_x|default(50) }}% {{ usuario.avatar_pos_y|default(50) }}%; transform: scale({{ usuario.avatar_zoom|default(1) }});">
+                            {% else %}
+                                <i class="fas fa-bolt"></i>
+                            {% endif %}
+                        </div>
+                        <h2 id="nomeExibicaoPreview">{{ usuario.nome_exibicao }}</h2>
+                        <p>@{{ usuario.nome }}</p>
+                    </div>
+
+                    <div class="stats-profile">
+                        <div class="profile-stat">
+                            <i class="fas fa-layer-group"></i>
+                            <div>
+                                <div class="val">{{ total_cartas }}</div>
+                                <div class="lbl">Cartas registradas</div>
+                            </div>
+                        </div>
+                        <div class="profile-stat">
+                            <i class="fas fa-box-open"></i>
+                            <div>
+                                <div class="val">{{ total_sets }}</div>
+                                <div class="lbl">Coleções iniciadas</div>
+                            </div>
+                        </div>
+                        <div class="profile-stat">
+                            <i class="fas fa-heart"></i>
+                            <div>
+                                <div class="val">{{ total_wishlist }}</div>
+                                <div class="lbl">Cartas desejadas</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="achievements-box">
+                        <div class="achievements-title"><i class="fas fa-trophy"></i> Conquistas</div>
+                        <div class="achievement-grid">
+                            {% for c in conquistas %}
+                            <div class="achievement {% if c.ok %}ok{% endif %}">
+                                <i class="fas {{ c.icone }}"></i>
+                                <strong>{{ c.titulo }}</strong>
+                                <span>{{ c.descricao }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="perfil-editor">
+                <div class="perfil-screen">
+                    <div class="small-title"><i class="fas fa-sliders-h"></i> Editar informações</div>
+
+                    {% with mensagens = get_flashed_messages(with_categories=true) %}
+                        {% if mensagens %}
+                            <div class="flash-list">
+                                {% for categoria, mensagem in mensagens %}
+                                    <div class="flash-item">{{ mensagem }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" class="form-box">
+                        <div class="form-group">
+                            <label>Nome de login</label>
+                            <input class="input-pokedex" value="{{ usuario.nome }}" disabled>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nome de exibição</label>
+                            <input class="input-pokedex" type="text" name="nome_exibicao" id="nomeExibicaoInput" value="{{ usuario.nome_exibicao }}" maxlength="40" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>E-mail de recuperação</label>
+                            <input class="input-pokedex" type="email" name="email" value="{{ usuario.email or '' }}" placeholder="seuemail@exemplo.com" required>
+                        </div>
+
+                        <div class="profile-actions">
+                            <button type="button" class="btn-profile dark" onclick="abrirModalAvatar()">
+                                <i class="fas fa-images"></i>
+                                Escolher avatar
+                            </button>
+
+                            <button type="submit" class="btn-profile primary">
+                                <i class="fas fa-save"></i>
+                                Salvar alterações
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="avatar-preview-strip">
+                        <div class="avatar-preview-mini" id="avatarMiniPreview">
+                            {% if usuario.avatar_imagem %}
+                                <img src="{{ usuario.avatar_imagem }}" alt="Avatar atual" style="object-position: {{ usuario.avatar_pos_x|default(50) }}% {{ usuario.avatar_pos_y|default(50) }}%; transform: scale({{ usuario.avatar_zoom|default(1) }});">
+                            {% else %}
+                                <i class="fas fa-bolt"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div style="color:#fff;">Avatar atual</div>
+                            <div style="font-size:.78rem;color:rgba(215,249,255,.58);">Escolha uma carta da API Pokémon TCG como imagem do perfil.</div>
+                        </div>
+                    </div>
+
+                    <div class="avatar-adjust-panel" id="painelAjusteAvatar" {% if not usuario.avatar_imagem %}style="display:none"{% endif %}>
+                        <div class="adjust-title"><i class="fas fa-crop-alt"></i> Ajustar enquadramento do avatar</div>
+                        <div class="adjust-grid">
+                            <div class="adjust-preview" id="avatarAjustePreview">
+                                {% if usuario.avatar_imagem %}
+                                    <img src="{{ usuario.avatar_imagem }}" alt="Prévia do ajuste" style="object-position: {{ usuario.avatar_pos_x|default(50) }}% {{ usuario.avatar_pos_y|default(50) }}%; transform: scale({{ usuario.avatar_zoom|default(1) }});">
+                                {% else %}
+                                    <i class="fas fa-bolt"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="range-group">
+                                    <label>Horizontal <span id="valorPosX">{{ usuario.avatar_pos_x|default(50)|round(0)|int }}%</span></label>
+                                    <input type="range" id="avatarPosX" min="0" max="100" value="{{ usuario.avatar_pos_x|default(50) }}">
+                                </div>
+                                <div class="range-group">
+                                    <label>Vertical <span id="valorPosY">{{ usuario.avatar_pos_y|default(50)|round(0)|int }}%</span></label>
+                                    <input type="range" id="avatarPosY" min="0" max="100" value="{{ usuario.avatar_pos_y|default(50) }}">
+                                </div>
+                                <div class="range-group">
+                                    <label>Zoom <span id="valorZoom">{{ '%.2f'|format(usuario.avatar_zoom|default(1)) }}x</span></label>
+                                    <input type="range" id="avatarZoom" min="1" max="2.5" step="0.05" value="{{ usuario.avatar_zoom|default(1) }}">
+                                </div>
+                                <button type="button" class="btn-profile green" onclick="salvarAjusteAvatar()">
+                                    <i class="fas fa-check"></i> Salvar ajuste da imagem
+                                </button>
+                                <div class="adjust-help">Movimente a carta e use o zoom para destacar a melhor parte dentro do círculo do perfil.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<div class="modal-avatar" id="modalAvatar">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h2><i class="fas fa-search"></i> Escolher carta/avatar</h2>
+            <button class="modal-close" onclick="fecharModalAvatar()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="modal-search">
+            <input type="text" id="buscaAvatar" placeholder="Digite o nome do Pokémon. Ex: Pikachu, Charizard, Greninja...">
+            <button class="btn-profile green" onclick="buscarAvatares()">
+                <i class="fas fa-search"></i>
+                Pesquisar
+            </button>
+        </div>
+
+        <div class="modal-results" id="resultadoAvatar">
+            <div class="empty-avatar">
+                <i class="fas fa-id-card" style="font-size:2.4rem;color:#ffd166;margin-bottom:.7rem;"></i>
+                <p>Pesquise uma carta para usar como avatar do seu perfil.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const modalAvatar = document.getElementById('modalAvatar');
+const resultadoAvatar = document.getElementById('resultadoAvatar');
+const buscaAvatar = document.getElementById('buscaAvatar');
+const avatarPosX = document.getElementById('avatarPosX');
+const avatarPosY = document.getElementById('avatarPosY');
+const avatarZoom = document.getElementById('avatarZoom');
+
+let avatarSelecionado = {
+    card_id: {{ (usuario.avatar_card_id or '') | tojson }},
+    imagem: {{ (usuario.avatar_imagem or '') | tojson }},
+    posX: Number({{ usuario.avatar_pos_x|default(50) }}),
+    posY: Number({{ usuario.avatar_pos_y|default(50) }}),
+    zoom: Number({{ usuario.avatar_zoom|default(1) }})
+};
+
+function estiloAvatar(posX = avatarSelecionado.posX, posY = avatarSelecionado.posY, zoom = avatarSelecionado.zoom) {
+    return `object-position:${posX}% ${posY}%; transform:scale(${zoom});`;
+}
+
+function imgAvatarHtml(imagem, alt = 'Avatar escolhido') {
+    return `<img src="${imagem}" alt="${alt}" style="${estiloAvatar()}">`;
+}
+
+function atualizarPreviewsAvatar() {
+    const imagem = avatarSelecionado.imagem;
+    const imgHtml = imagem ? imgAvatarHtml(imagem) : '<i class="fas fa-bolt"></i>';
+
+    document.getElementById('avatarGrande').innerHTML = imgHtml;
+    document.getElementById('avatarMiniPreview').innerHTML = imgHtml;
+    document.getElementById('avatarAjustePreview').innerHTML = imgHtml;
+
+    const navAvatar = document.querySelector('.nav-avatar');
+    if (navAvatar) navAvatar.innerHTML = imgHtml;
+
+    document.getElementById('valorPosX').textContent = `${Math.round(avatarSelecionado.posX)}%`;
+    document.getElementById('valorPosY').textContent = `${Math.round(avatarSelecionado.posY)}%`;
+    document.getElementById('valorZoom').textContent = `${Number(avatarSelecionado.zoom).toFixed(2)}x`;
+
+    if (avatarPosX) avatarPosX.value = avatarSelecionado.posX;
+    if (avatarPosY) avatarPosY.value = avatarSelecionado.posY;
+    if (avatarZoom) avatarZoom.value = avatarSelecionado.zoom;
+
+    const painel = document.getElementById('painelAjusteAvatar');
+    if (painel && imagem) painel.style.display = 'block';
+}
+
+function abrirModalAvatar() {
+    modalAvatar.classList.add('show');
+    setTimeout(() => buscaAvatar.focus(), 100);
+}
+
+function fecharModalAvatar() {
+    modalAvatar.classList.remove('show');
+}
+
+buscaAvatar.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        buscarAvatares();
+    }
+});
+
+modalAvatar.addEventListener('click', function(event) {
+    if (event.target === modalAvatar) {
+        fecharModalAvatar();
+    }
+});
+
+document.getElementById('nomeExibicaoInput').addEventListener('input', function() {
+    document.getElementById('nomeExibicaoPreview').textContent = this.value || 'Colecionador';
+});
+
+[avatarPosX, avatarPosY, avatarZoom].forEach(input => {
+    if (!input) return;
+    input.addEventListener('input', function() {
+        avatarSelecionado.posX = Number(avatarPosX.value);
+        avatarSelecionado.posY = Number(avatarPosY.value);
+        avatarSelecionado.zoom = Number(avatarZoom.value);
+        atualizarPreviewsAvatar();
+    });
+});
+
+async function buscarAvatares() {
+    const termo = buscaAvatar.value.trim();
+    if (termo.length < 2) {
+        resultadoAvatar.innerHTML = '<div class="empty-avatar">Digite pelo menos 2 letras para pesquisar.</div>';
+        return;
+    }
+
+    resultadoAvatar.innerHTML = '<div class="loading-avatar"><i class="fas fa-circle-notch fa-spin"></i><br>Buscando cartas na API Pokémon TCG...</div>';
+
+    try {
+        const resp = await fetch(`/api/perfil/buscar-avatar?q=${encodeURIComponent(termo)}`);
+        const dados = await resp.json();
+
+        if (!dados.ok) {
+            resultadoAvatar.innerHTML = `<div class="empty-avatar">${dados.erro || 'Não foi possível buscar cartas.'}</div>`;
+            return;
+        }
+
+        if (!dados.data.length) {
+            resultadoAvatar.innerHTML = '<div class="empty-avatar">Nenhuma carta encontrada com esse nome.</div>';
+            return;
+        }
+
+        resultadoAvatar.innerHTML = `
+            <div class="avatar-grid">
+                ${dados.data.map(card => `
+                    <button class="avatar-card-choice" onclick='selecionarAvatar(${JSON.stringify(card.id)}, ${JSON.stringify(card.images.small)}, this)'>
+                        <img src="${card.images.small}" alt="${card.name}" loading="lazy" decoding="async">
+                        <div class="avatar-card-info">
+                            <strong>${card.name}</strong>
+                            <span>${card.set?.name || 'Coleção'} ${card.number ? '• Nº ' + card.number : ''}</span>
+                        </div>
+                    </button>
+                `).join('')}
+            </div>
+        `;
+    } catch (e) {
+        resultadoAvatar.innerHTML = '<div class="empty-avatar">Erro de conexão ao buscar cartas.</div>';
+    }
+}
+
+function selecionarAvatar(cardId, imagem, botao) {
+    avatarSelecionado = {
+        card_id: cardId,
+        imagem: imagem,
+        posX: 50,
+        posY: 50,
+        zoom: 1
+    };
+
+    document.querySelectorAll('.avatar-card-choice').forEach(b => b.classList.remove('selecionado'));
+    if (botao) botao.classList.add('selecionado');
+
+    atualizarPreviewsAvatar();
+    fecharModalAvatar();
+    showToast('Carta escolhida. Agora ajuste o enquadramento e salve.', 'info');
+}
+
+async function salvarAjusteAvatar() {
+    if (!avatarSelecionado.card_id || !avatarSelecionado.imagem) {
+        showToast('Escolha uma carta antes de salvar.', 'remove');
+        return;
+    }
+
+    try {
+        const resp = await fetch('/api/perfil/avatar', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                card_id: avatarSelecionado.card_id,
+                avatar_imagem: avatarSelecionado.imagem,
+                avatar_pos_x: avatarSelecionado.posX,
+                avatar_pos_y: avatarSelecionado.posY,
+                avatar_zoom: avatarSelecionado.zoom
+            })
+        });
+        const dados = await resp.json();
+
+        if (!dados.ok) {
+            showToast(dados.erro || 'Erro ao salvar avatar.', 'remove');
+            return;
+        }
+
+        avatarSelecionado.posX = Number(dados.usuario.avatar_pos_x || avatarSelecionado.posX);
+        avatarSelecionado.posY = Number(dados.usuario.avatar_pos_y || avatarSelecionado.posY);
+        avatarSelecionado.zoom = Number(dados.usuario.avatar_zoom || avatarSelecionado.zoom);
+        atualizarPreviewsAvatar();
+        showToast('Avatar e enquadramento salvos com sucesso!', 'success');
+    } catch(e) {
+        showToast('Erro de conexão ao salvar avatar.', 'remove');
+    }
+}
+</script>
+{% endblock %}

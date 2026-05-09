@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Álbum Binder — Minha Pokédex TCG{% endblock %}
+
+{% block content %}
+<div class="album-page">
+  <div class="album-shell">
+    <div class="album-header">
+      <div class="album-emblem"><i class="fas fa-book-open"></i></div>
+      <div class="album-title">
+        <h1>Álbum Binder</h1>
+        <p>Veja suas cartas como páginas reais de colecionador.</p>
+      </div>
+      <div class="album-actions">
+        <a href="{{ url_for('minha_colecao') }}" class="album-btn"><i class="fas fa-star"></i> Minhas Cartas</a>
+        <a href="{{ url_for('colecoes') }}" class="album-btn"><i class="fas fa-layer-group"></i> Coleções</a>
+      </div>
+    </div>
+
+    <div class="album-body">
+      <div class="album-toolbar">
+        <div class="album-stat"><strong>{{ total_cartas }}</strong> cartas no álbum · <strong>{{ total_sets }}</strong> coleções iniciadas</div>
+        <div class="album-page-title" id="albumPageTitle">Carregando páginas...</div>
+      </div>
+
+      {% if not cartas %}
+        <div class="album-empty">
+          <h2>Seu álbum ainda está vazio</h2>
+          <p>Marque cartas como “Tenho” em qualquer coleção para montar seu binder automaticamente.</p>
+          <br>
+          <a href="{{ url_for('colecoes') }}" class="album-btn">Explorar coleções</a>
+        </div>
+      {% else %}
+        <div class="binder-spread" id="binderSpread">
+          <div class="binder-page"><div class="binder-grid" id="binderLeft"></div></div>
+          <div class="binder-page"><div class="binder-grid" id="binderRight"></div></div>
+        </div>
+        <div class="album-nav">
+          <button class="album-btn" id="prevPage"><i class="fas fa-chevron-left"></i> Anterior</button>
+          <button class="album-btn" id="nextPage">Próxima <i class="fas fa-chevron-right"></i></button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const cartasAlbum = {{ cartas | tojson }};
+let albumCards = [];
+let paginaAtual = 0;
+const porPaginaDupla = 18;
+
+async function carregarDadosAlbum(){
+  if(!cartasAlbum.length) return;
+  const porSet = {};
+  cartasAlbum.forEach(c => {
+    if(!porSet[c.set_id]) porSet[c.set_id] = [];
+    porSet[c.set_id].push(c.card_id);
+  });
+
+  const todos = [];
+  for(const sid of Object.keys(porSet)){
+    try{
+      const r = await fetch(`/api/tcg/cards/${sid}`);
+      const d = await r.json();
+      const ids = new Set(porSet[sid]);
+      (d.data || []).forEach(card => {
+        if(ids.has(card.id)) todos.push(card);
+      });
+    }catch(e){
+      porSet[sid].forEach(id => todos.push({id, name:id, set:{id:sid,name:sid}, images:{small:''}}));
+    }
+  }
+  albumCards = todos;
+  renderAlbum();
+}
+
+function slotCard(card){
+  if(!card){
+    return `<div class="album-card-slot"><div class="album-empty-slot"><i class="fas fa-plus"></i></div></div>`;
+  }
+  const img = card.images?.small || '';
+  const rarity = (card.rarity || '').replace(/"/g, '&quot;');
+  const name = (card.name || card.id || '').replace(/"/g, '&quot;');
+  return `
+    <div class="album-card-slot">
+      <div class="album-card-inner" data-rarity="${rarity}" title="${name}" onclick="abrirCartaAlbum('${card.id}')">
+        ${img ? `<img src="${img}" alt="${name}" loading="lazy" decoding="async">` : `<div class="album-empty-slot">${name}</div>`}
+      </div>
+    </div>`;
+}
+
+function renderAlbum(){
+  const totalDuplas = Math.max(1, Math.ceil(albumCards.length / porPaginaDupla));
+  paginaAtual = Math.max(0, Math.min(paginaAtual, totalDuplas - 1));
+  const inicio = paginaAtual * porPaginaDupla;
+  const bloco = albumCards.slice(inicio, inicio + porPaginaDupla);
+  while(bloco.length < porPaginaDupla) bloco.push(null);
+
+  document.getElementById('binderLeft').innerHTML = bloco.slice(0,9).map(slotCard).join('');
+  document.getElementById('binderRight').innerHTML = bloco.slice(9,18).map(slotCard).join('');
+  document.getElementById('albumPageTitle').textContent = `Páginas ${paginaAtual*2+1} e ${paginaAtual*2+2} de ${totalDuplas*2}`;
+  document.getElementById('prevPage').disabled = paginaAtual === 0;
+  document.getElementById('nextPage').disabled = paginaAtual >= totalDuplas - 1;
+}
+
+function abrirCartaAlbum(cardId){
+  const card = albumCards.find(c => c.id === cardId);
+  if(!card) return;
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(12px);';
+  const img = card.images?.large || card.images?.small || '';
+  modal.innerHTML = `
+    <div style="max-width:min(960px,100%);width:100%;display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:18px;background:linear-gradient(145deg,#101820,#162633);border:2px solid rgba(255,209,102,.35);border-radius:26px;padding:18px;box-shadow:0 28px 90px rgba(0,0,0,.75);color:#e8faff;">
+      <div style="text-align:center;">${img ? `<img src="${img}" alt="${card.name}" style="max-width:100%;max-height:75vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.55);">` : ''}</div>
+      <div style="align-self:center;">
+        <div style="font-family:Cinzel,serif;font-size:clamp(1.6rem,4vw,2.6rem);font-weight:900;color:#ffd166;">${card.name || 'Carta'}</div>
+        <p style="font-weight:900;color:rgba(232,250,255,.72);margin:.4rem 0 1rem;">${card.set?.name || ''} · Nº ${card.number || ''}</p>
+        <p><strong>Raridade:</strong> ${card.rarity || 'Não informada'}</p>
+        <p><strong>Tipo:</strong> ${(card.types || []).join(', ') || card.supertype || 'Não informado'}</p>
+        <p><strong>Artista:</strong> ${card.artist || 'Não informado'}</p>
+        <button onclick="this.closest('[data-album-modal]').remove()" class="album-btn" style="margin-top:1.2rem;">Fechar</button>
+      </div>
+    </div>`;
+  modal.setAttribute('data-album-modal','1');
+  modal.addEventListener('click', e => { if(e.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+
+if(document.getElementById('prevPage')){
+  document.getElementById('prevPage').addEventListener('click', () => { paginaAtual--; if(window.dexSound) dexSound('open'); renderAlbum(); });
+  document.getElementById('nextPage').addEventListener('click', () => { paginaAtual++; if(window.dexSound) dexSound('open'); renderAlbum(); });
+}
+carregarDadosAlbum();
+</script>
+{% endblock %}
